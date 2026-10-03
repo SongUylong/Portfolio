@@ -119,52 +119,130 @@ export default function ProjectsSection() {
   const getTechIcon = (tech: string) => {
     const iconMap: { [key: string]: React.ReactNode } = {
       "Next.js 14": (
-        <SiNextdotjs className="w-3 h-3 text-black dark:text-white" />
+        <SiNextdotjs className="w-3 h-3 text-neutral-900 dark:text-neutral-100" />
       ),
-      "Next.js": <SiNextdotjs className="w-3 h-3 text-black dark:text-white" />,
-      React: <SiReact className="w-3 h-3 text-blue-500" />,
-      "React 18": <SiReact className="w-3 h-3 text-blue-500" />,
-      "React 19": <SiReact className="w-3 h-3 text-blue-500" />,
-      TypeScript: <SiTypescript className="w-3 h-3 text-blue-600" />,
-      TailwindCSS: <SiTailwindcss className="w-3 h-3 text-cyan-500" />,
-      "Tailwind CSS": <SiTailwindcss className="w-3 h-3 text-cyan-500" />,
-      JavaScript: <SiJavascript className="w-3 h-3 text-yellow-500" />,
-      HTML: <SiHtml5 className="w-3 h-3 text-orange-600" />,
-      CSS: <SiCss className="w-3 h-3 text-blue-600" />,
-      "Prisma ORM": <SiPrisma className="w-3 h-3 text-indigo-600" />,
-      PostgreSQL: <SiPostgresql className="w-3 h-3 text-blue-700" />,
-      "NextAuth.js": <MdSecurity className="w-3 h-3 text-green-600" />,
-      Recharts: <TbApi className="w-3 h-3 text-purple-500" />,
-      MongoDB: <SiMongodb className="w-3 h-3 text-green-600" />,
-      "Express.js": <SiExpress className="w-3 h-3 text-gray-600" />,
-      "Node.js": <SiNodedotjs className="w-3 h-3 text-green-500" />,
-      "Socket.io": <SiSocketdotio className="w-3 h-3 text-gray-800" />,
-      JWT: <MdSecurity className="w-3 h-3 text-red-500" />,
-      "Weather API": <TbCloudRain className="w-3 h-3 text-blue-400" />,
-      "Material-UI": <SiMui className="w-3 h-3 text-blue-500" />,
-      "Spotify API": <SiSpotify className="w-3 h-3 text-green-500" />,
-      "YouTube API": <SiYoutube className="w-3 h-3 text-red-500" />,
-      FFmpeg: <SiFfmpeg className="w-3 h-3 text-green-600" />,
-      GSAP: <SiGreensock className="w-3 h-3 text-green-500" />,
-      Vite: <SiVite className="w-3 h-3 text-purple-500" />,
-      ESLint: <SiEslint className="w-3 h-3 text-indigo-600" />,
-      "Cloudflare R2": <SiCloudflare className="w-3 h-3 text-orange-500" />,
-      Cloudflare: <SiCloudflare className="w-3 h-3 text-orange-500" />,
-      Supabase: <SiSupabase className="w-3 h-3 text-emerald-500" />,
-      "iOS / App Store": <SiApple className="w-3 h-3 text-black dark:text-white" />,
-      "Backend Architecture": <TbApi className="w-3 h-3 text-blue-500" />,
-      "Scale & High Availability": <TbApi className="w-3 h-3 text-purple-500" />,
-      Prisma: <SiPrisma className="w-3 h-3 text-indigo-600" />,
-      "Adobe Photoshop": <TbPaint className="w-3 h-3 text-[#31A8FF]" />,
-      "Adobe Illustrator": <TbBrush className="w-3 h-3 text-[#FF9A00]" />,
-      "AI & LLMs": <TbApi className="w-3 h-3 text-amber-500" />,
-      Python: <TbApi className="w-3 h-3 text-yellow-500" />,
-      OpenCV: <TbApi className="w-3 h-3 text-emerald-500" />,
-      Arduino: <TbApi className="w-3 h-3 text-teal-500" />,
-      IoT: <TbApi className="w-3 h-3 text-cyan-500" />,
+      "Next.js": (
+        <SiNextdotjs className="w-3 h-3 text-neutral-900 dark:text-neutral-100" />
+      ),
+      React: <SiReact className="w-3 h-3 text-blue-500 dark:text-blue-400" />,
+      "React 18": (
+        <SiReact className="w-3 h-3 text-blue-500 dark:text-blue-400" />
+      ),
+      "React 19": (
+        <SiReact className="w-3 h-3 text-blue-500 dark:text-blue-400" />
+      ),
+      TypeScript: (
+        <SiTypescript className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+      ),
+      TailwindCSS: (
+        <SiTailwindcss className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+      ),
+      "Tailwind CSS": (
+        <SiTailwindcss className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+      ),
+      JavaScript: (
+        <SiJavascript className="w-3 h-3 text-yellow-600 dark:text-yellow-400" />
+      ),
+      HTML: (
+        <SiHtml5 className="w-3 h-3 text-orange-600 dark:text-orange-400" />
+      ),
+      CSS: <SiCss className="w-3 h-3 text-blue-600 dark:text-blue-400" />,
+      "Prisma ORM": (
+        <SiPrisma className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+      ),
+      PostgreSQL: (
+        <SiPostgresql className="w-3 h-3 text-blue-700 dark:text-blue-400" />
+      ),
+      "NextAuth.js": (
+        <MdSecurity className="w-3 h-3 text-green-600 dark:text-green-400" />
+      ),
+      Recharts: (
+        <TbApi className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+      ),
+      MongoDB: (
+        <SiMongodb className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+      ),
+      "Express.js": (
+        <SiExpress className="w-3 h-3 text-neutral-700 dark:text-neutral-300" />
+      ),
+      "Node.js": (
+        <SiNodedotjs className="w-3 h-3 text-green-600 dark:text-green-400" />
+      ),
+      "Socket.io": (
+        <SiSocketdotio className="w-3 h-3 text-neutral-800 dark:text-neutral-200" />
+      ),
+      JWT: <MdSecurity className="w-3 h-3 text-rose-600 dark:text-rose-400" />,
+      "Weather API": (
+        <TbCloudRain className="w-3 h-3 text-sky-500 dark:text-sky-400" />
+      ),
+      "Material-UI": (
+        <SiMui className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+      ),
+      "Spotify API": (
+        <SiSpotify className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+      ),
+      "YouTube API": (
+        <SiYoutube className="w-3 h-3 text-red-600 dark:text-red-400" />
+      ),
+      FFmpeg: (
+        <SiFfmpeg className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+      ),
+      GSAP: (
+        <SiGreensock className="w-3 h-3 text-green-600 dark:text-green-400" />
+      ),
+      Vite: (
+        <SiVite className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+      ),
+      ESLint: (
+        <SiEslint className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+      ),
+      "Cloudflare R2": (
+        <SiCloudflare className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+      ),
+      Cloudflare: (
+        <SiCloudflare className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+      ),
+      Supabase: (
+        <SiSupabase className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+      ),
+      "iOS / App Store": (
+        <SiApple className="w-3 h-3 text-neutral-900 dark:text-neutral-100" />
+      ),
+      "Backend Architecture": (
+        <TbApi className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+      ),
+      "Scale & High Availability": (
+        <TbApi className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+      ),
+      Prisma: (
+        <SiPrisma className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+      ),
+      "Adobe Photoshop": (
+        <TbPaint className="w-3 h-3 text-[#001E36] dark:text-[#31A8FF]" />
+      ),
+      "Adobe Illustrator": (
+        <TbBrush className="w-3 h-3 text-[#330000] dark:text-[#FF9A00]" />
+      ),
+      "AI & LLMs": (
+        <TbApi className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+      ),
+      Python: (
+        <TbApi className="w-3 h-3 text-yellow-600 dark:text-yellow-400" />
+      ),
+      OpenCV: (
+        <TbApi className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+      ),
+      Arduino: (
+        <TbApi className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+      ),
+      IoT: <TbApi className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />,
     };
 
-    return iconMap[tech] || <TbApi className="w-3 h-3 text-gray-500" />;
+    return (
+      iconMap[tech] || (
+        <TbApi className="w-3 h-3 text-neutral-500 dark:text-neutral-400" />
+      )
+    );
   };
 
   // Image Carousel Component
@@ -174,14 +252,14 @@ export default function ProjectsSection() {
     useEffect(() => {
       const interval = setInterval(() => {
         setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
-      }, 1000); // Change image every 1 second
+      }, 3000);
 
       return () => clearInterval(interval);
     }, [images.length]);
 
     return (
       <div
-        className="relative w-full h-64 overflow-hidden cursor-pointer group rounded-t-xl"
+        className="relative w-full h-56 sm:h-60 overflow-hidden cursor-pointer group/image bg-slate-100 dark:bg-slate-900/60"
         onClick={() => openFullscreen(images, currentIndex)}
       >
         {images.map((img, idx) => (
@@ -191,8 +269,10 @@ export default function ProjectsSection() {
             alt={`Slide ${idx + 1}`}
             width={600}
             height={400}
-            className={`absolute top-0 left-0 w-full h-full object-cover object-top transition-opacity duration-500 ${
-              idx === currentIndex ? "opacity-100" : "opacity-0"
+            className={`absolute top-0 left-0 w-full h-full object-cover object-top transition-all duration-700 ${
+              idx === currentIndex
+                ? "opacity-100 scale-100 group-hover/image:scale-105"
+                : "opacity-0 scale-95 pointer-events-none"
             }`}
             onError={(e) => {
               e.currentTarget.src =
@@ -200,10 +280,23 @@ export default function ProjectsSection() {
             }}
           />
         ))}
+
+        {/* Carousel slide indicators */}
+        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 px-2 py-1 rounded-full bg-black/50 backdrop-blur-xs">
+          {images.map((_, dotIdx) => (
+            <span
+              key={dotIdx}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                dotIdx === currentIndex ? "w-4 bg-white" : "w-1.5 bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+
         {/* Click to expand overlay */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
-          <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm font-semibold">
-            Click to expand
+        <div className="absolute inset-0 bg-black/0 group-hover/image:bg-black/35 transition-colors duration-300 flex items-center justify-center">
+          <span className="text-white opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 text-xs font-semibold px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-xs flex items-center gap-1.5 shadow-sm">
+            <ExternalLink className="w-3.5 h-3.5" /> Click to expand
           </span>
         </div>
       </div>
@@ -418,158 +511,179 @@ export default function ProjectsSection() {
 
   return (
     <AppLayout>
-      <section id="projects" className="py-6 sm:py-12 w-full overflow-x-hidden">
-        <h2 className="text-3xl sm:text-4xl font-bold mb-6 sm:mb-10 text-center text-neutral-800 dark:text-neutral-200">
-          Projects
-        </h2>
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto px-4 sm:px-0"
-          variants={isMobile ? undefined : containerVariants}
-          initial={isMobile ? { opacity: 1 } : "hidden"}
-          whileInView={isMobile ? undefined : "visible"}
-          animate={isMobile ? { opacity: 1 } : undefined}
-          viewport={{ once: true, amount: isMobile ? 0 : 0.2 }} // Animate when 20% of the container is in view
-        >
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              variants={isMobile ? undefined : itemVariants}
-              initial={isMobile ? { opacity: 1, y: 0 } : undefined}
-              animate={isMobile ? { opacity: 1, y: 0 } : undefined}
-              className="w-full"
-            >
-              <Card
-                className={`shadow-md hover:shadow-xl transition-all duration-300 hover:scale-[1.02] h-auto sm:h-[600px] sm:min-h-[500px] flex flex-col relative bg-white dark:bg-[#1E3E62] ${
-                  project.name === "Bac.ai"
-                    ? "border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20"
-                    : project.name === "CamboConnect"
-                      ? "border-2 border-yellow-400 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/20 dark:to-amber-950/20"
-                      : ""
-                }`}
+      <section id="projects" className="py-8 sm:py-16 w-full overflow-x-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 mb-3">
+              Projects
+            </h2>
+            <p className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 max-w-2xl mx-auto">
+              Showcase of software engineering, agentic AI pipelines, mobile backends, and IoT systems.
+            </p>
+          </div>
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch"
+            variants={isMobile ? undefined : containerVariants}
+            initial={isMobile ? { opacity: 1 } : "hidden"}
+            whileInView={isMobile ? undefined : "visible"}
+            animate={isMobile ? { opacity: 1 } : undefined}
+            viewport={{ once: true, amount: isMobile ? 0 : 0.2 }}
+          >
+            {projects.map((project, index) => (
+              <motion.div
+                key={index}
+                variants={isMobile ? undefined : itemVariants}
+                initial={isMobile ? { opacity: 1, y: 0 } : undefined}
+                animate={isMobile ? { opacity: 1, y: 0 } : undefined}
+                className="w-full h-full flex"
               >
-                {/* Featured Badge */}
-                {project.badge && (
-                  <div className="absolute top-3 right-3 z-10">
-                    <div
-                      className={`px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1 ${
-                        project.badge.includes("WINNER")
-                          ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white"
-                          : project.badge.includes("FEATURED")
-                            ? "bg-gradient-to-r from-yellow-400 to-amber-500 text-black"
-                            : "bg-gradient-to-r from-indigo-500 to-blue-600 text-white"
-                      }`}
-                    >
-                      <svg
-                        className="w-3 h-3"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      {project.badge}
-                    </div>
-                  </div>
-                )}
-                {project.images && project.images.length > 0 ? (
-                  <ImageCarousel images={project.images} />
-                ) : (
-                  <div
-                    className="relative w-full h-64 overflow-hidden cursor-pointer group rounded-t-xl"
-                    onClick={() => openFullscreen([project.imageUrl], 0)}
-                  >
-                    <Image
-                      src={project.imageUrl}
-                      alt={project.name}
-                      width={600}
-                      height={400}
-                      className="w-full h-full object-cover object-top"
-                      onError={(e) => {
-                        e.currentTarget.src =
-                          "https://placehold.co/600x400/E0E0E0/333333?text=Image+Error";
-                      }}
-                    />
-                    {/* Click to expand overlay */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
-                      <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm font-semibold">
-                        Click to expand
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <CardHeader>
-                  <CardTitle
-                    className={`text-lg font-semibold text-neutral-800 dark:text-neutral-200 ${
-                      project.name === "CamboConnect"
-                        ? "!text-amber-800 dark:!text-amber-200"
+                <Card
+                  className={`group rounded-2xl border border-slate-200/90 dark:border-slate-700/70 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full w-full flex flex-col relative overflow-hidden bg-white/95 dark:bg-[#1E3E62]/95 backdrop-blur-xs ${
+                    project.name === "Bac.ai"
+                      ? "border-emerald-500/60 dark:border-emerald-500/70 bg-gradient-to-b from-emerald-50/40 via-white to-white dark:from-emerald-950/30 dark:via-[#1E3E62] dark:to-[#1E3E62]"
+                      : project.name === "CamboConnect"
+                        ? "border-amber-500/60 dark:border-amber-500/70 bg-gradient-to-b from-amber-50/40 via-white to-white dark:from-amber-950/30 dark:via-[#1E3E62] dark:to-[#1E3E62]"
                         : ""
-                    }`}
-                  >
-                    {project.name}
-                  </CardTitle>
-                  <CardDescription className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-5 overflow-hidden">
-                    {project.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex-1">
-                  <div className="flex flex-wrap gap-2">
-                    {project.technologies.map((tech, techIndex) => (
-                      <Badge
-                        key={techIndex}
-                        variant="secondary"
-                        className="flex items-center gap-1 bg-gray-100 text-black border border-gray-200 hover:bg-gray-200"
+                  }`}
+                >
+                  {/* Featured Badge */}
+                  {project.badge && (
+                    <div className="absolute top-3 right-3 z-10 pointer-events-none">
+                      <div
+                        className={`px-3 py-1 rounded-full text-xs font-bold shadow-md flex items-center gap-1.5 ${
+                          project.badge.includes("WINNER")
+                            ? "bg-gradient-to-r from-emerald-700 to-teal-800 text-white border border-emerald-500/40"
+                            : project.badge.includes("FEATURED")
+                              ? "bg-gradient-to-r from-amber-400 to-yellow-500 text-neutral-950 border border-amber-300/60"
+                              : "bg-gradient-to-r from-indigo-600 to-blue-700 text-white border border-indigo-400/40"
+                        }`}
                       >
-                        {getTechIcon(tech)}
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-end gap-2 mt-auto">
-                  {project.liveUrl && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" /> Live
-                      </a>
-                    </Button>
+                        <svg
+                          className="w-3 h-3 shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <span>{project.badge}</span>
+                      </div>
+                    </div>
                   )}
-                  {project.githubUrl && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Github className="h-4 w-4 mr-2" /> GitHub
-                      </a>
-                    </Button>
+
+                  {project.images && project.images.length > 0 ? (
+                    <ImageCarousel images={project.images} />
+                  ) : (
+                    <div
+                      className="relative w-full h-56 sm:h-60 overflow-hidden cursor-pointer group/image bg-slate-100 dark:bg-slate-900/60"
+                      onClick={() => openFullscreen([project.imageUrl], 0)}
+                    >
+                      <Image
+                        src={project.imageUrl}
+                        alt={project.name}
+                        width={600}
+                        height={400}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover/image:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.src =
+                            "https://placehold.co/600x400/E0E0E0/333333?text=Image+Error";
+                        }}
+                      />
+                      {/* Click to expand overlay */}
+                      <div className="absolute inset-0 bg-black/0 group-hover/image:bg-black/35 transition-colors duration-300 flex items-center justify-center">
+                        <span className="text-white opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 text-xs font-semibold px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-xs flex items-center gap-1.5 shadow-sm">
+                          <ExternalLink className="w-3.5 h-3.5" /> Click to expand
+                        </span>
+                      </div>
+                    </div>
                   )}
-                </CardFooter>
-              </Card>
-            </motion.div>
-          ))}
-        </motion.div>
+
+                  <CardHeader className="p-5 pb-3">
+                    <CardTitle className="text-lg sm:text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 group-hover:text-primary transition-colors">
+                      {project.name}
+                    </CardTitle>
+                    <CardDescription className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 line-clamp-4 mt-2">
+                      {project.description}
+                    </CardDescription>
+                  </CardHeader>
+
+                  <CardContent className="p-5 pt-0 flex-1 flex flex-col justify-end">
+                    <div className="flex flex-wrap gap-1.5 mt-auto">
+                      {project.technologies.map((tech, techIndex) => (
+                        <Badge
+                          key={techIndex}
+                          variant="secondary"
+                          className="flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-md bg-slate-100 text-slate-800 border border-slate-200/90 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700/80 dark:hover:bg-slate-700/80 transition-colors"
+                        >
+                          {getTechIcon(tech)}
+                          <span>{tech}</span>
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+
+                  <CardFooter className="p-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex justify-end gap-2.5 mt-auto">
+                    {project.liveUrl && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-slate-300 text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700/60 dark:bg-slate-800/50 shadow-xs font-medium transition-colors"
+                        asChild
+                      >
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View live demo of ${project.name}`}
+                        >
+                          <ExternalLink className="h-4 w-4 mr-1.5" /> Live
+                        </a>
+                      </Button>
+                    )}
+                    {project.githubUrl && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-slate-300 text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700/60 dark:bg-slate-800/50 shadow-xs font-medium transition-colors"
+                        asChild
+                      >
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View GitHub repository for ${project.name}`}
+                        >
+                          <Github className="h-4 w-4 mr-1.5" /> GitHub
+                        </a>
+                      </Button>
+                    )}
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
 
         {/* Fullscreen Image Modal */}
         {fullscreenImage && (
           <div
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Image preview"
+            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setFullscreenImage(null)}
           >
-            <div className="relative w-full h-full flex items-center justify-center p-4">
+            <div className="relative w-full h-full flex items-center justify-center">
               {/* Close Button */}
               <button
                 onClick={() => setFullscreenImage(null)}
-                className="absolute top-4 right-4 z-50 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                className="absolute top-4 right-4 z-50 p-2.5 bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/60 rounded-full transition-colors text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                aria-label="Close image preview"
               >
-                <X className="w-6 h-6 text-white" />
+                <X className="w-5 h-5 text-white" />
               </button>
 
               {/* Previous Button */}
@@ -579,15 +693,16 @@ export default function ProjectsSection() {
                     e.stopPropagation();
                     handlePrevImage();
                   }}
-                  className="absolute left-4 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                  className="absolute left-4 z-50 p-3 bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/60 rounded-full transition-colors text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  aria-label="Previous image"
                 >
-                  <ChevronLeft className="w-8 h-8 text-white" />
+                  <ChevronLeft className="w-6 h-6 text-white" />
                 </button>
               )}
 
               {/* Image Container */}
               <div
-                className="relative max-w-7xl max-h-full"
+                className="relative max-w-6xl max-h-[85vh] flex items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Image
@@ -595,7 +710,7 @@ export default function ProjectsSection() {
                   alt={`Fullscreen image ${fullscreenImage.currentIndex + 1}`}
                   width={1920}
                   height={1080}
-                  className="max-w-full max-h-[90vh] object-contain"
+                  className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
                   onError={(e) => {
                     e.currentTarget.src =
                       "https://placehold.co/1920x1080/E0E0E0/333333?text=Image+Error";
@@ -604,7 +719,7 @@ export default function ProjectsSection() {
 
                 {/* Image Counter */}
                 {fullscreenImage.images.length > 1 && (
-                  <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/60 text-white px-4 py-2 rounded-full text-sm">
+                  <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-neutral-900/90 border border-neutral-700/60 text-neutral-200 px-4 py-1.5 rounded-full text-xs font-medium shadow-md">
                     {fullscreenImage.currentIndex + 1} /{" "}
                     {fullscreenImage.images.length}
                   </div>
@@ -618,9 +733,10 @@ export default function ProjectsSection() {
                     e.stopPropagation();
                     handleNextImage();
                   }}
-                  className="absolute right-4 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                  className="absolute right-4 z-50 p-3 bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/60 rounded-full transition-colors text-white focus:outline-none focus:ring-2 focus:ring-primary"
+                  aria-label="Next image"
                 >
-                  <ChevronRight className="w-8 h-8 text-white" />
+                  <ChevronRight className="w-6 h-6 text-white" />
                 </button>
               )}
             </div>
