@@ -15,8 +15,10 @@
   const locks = document.querySelector("#hair .locks");
 
   let target = 0, current = 0, rafId = null, lastTs = 0, lastKey = "";
-  // idle gesture layered on top of the scroll pose: 0 = none, 1 = glasses, 2 = comb
+  // idle gesture layered on top of the scroll pose: 0 = none, 1 = glasses, 2 = comb, 3 = wave, 4 = thumbs-up
   let gesture = 0, gT = 0;
+  // gaze follows the mouse: current (gx, gy) eases toward target (tgx, tgy), both -1..1
+  let gx = 0, gy = 0, tgx = 0, tgy = 0;
   // scroll speed (0..1), drives the extra gust in the hair
   let gust = 0;
 
@@ -40,11 +42,11 @@
   // curl (fist), point (index stays out), thumb (thumbs-up), bend (+1 elbow
   // drops outward/down, -1 elbow lifts out to the side).
   const rot = (x, y, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); return [x * c - y * n, x * n + y * c]; };
-  const HS = 1.4, TIP = [20 * HS, -103 * HS];
+  const HS = 1.7, TIP = [20 * HS, -103 * HS];
   const fromTip = (tx, ty, a) => { const [ox, oy] = rot(TIP[0], TIP[1], a); return [tx - ox, ty - oy]; };
   const P = (w, a, curl, point, thumb, bend, lean = 0, tip) => ({ wx: w[0], wy: w[1], a, curl, point, thumb, bend, lean, tw: tip ? 1 : 0, tx: tip ? tip[0] : 0, ty: tip ? tip[1] : 0 });
   const POSE = {
-    rest: P([-232, 790], -182, 0.3, 0, 0, 1, 0),
+    rest: P([-206, 800], -180, 0.3, 0, 0, 1, 0),
     side: P([-380, 330], -100, 0.2, 0, 0, -1, -1.5),
     present: P([-290, 250], -48, 0, 0, 0, -1, 2),
     wave: P([-196, 34], -8, 0, 0, 0, -1, -3.5),
@@ -52,8 +54,8 @@
     comb1: P([24, -116], 78, 0.25, 0, 0, -1, -1),
     glasses: P(fromTip(-80, 2, 16), 16, 1, 1, 0, -1, -1.5, [-80, 2]),
     think: P([-132, -12], 38, 0.55, 0, 0, -1, -2.5),
-    thumb: P([-190, 96], -80, 1, 0, 1, -1, -2),
-    point: P([-262, 150], -48, 1, 1, 0, -1, -4),
+    thumb: P([-262, 150], -80, 1, 0, 1, -1, -2),
+    point: P([-288, 168], -42, 1, 1, 0, -1, -4),
   };
   const TIMELINE = [
     [0, "rest"], [0.04, "rest"], [0.065, "side"], [0.09, "wave"], [0.15, "wave"],
@@ -77,9 +79,12 @@
     return mix(POSE.point, POSE.point, 0);
   }
 
-  const SH = [566, 712], L1 = 258, L2 = 238;
+  const SH = [572, 700], L1 = 256, L2 = 236;
+  // shoulder piece anchors (torso space): a point on the jacket's shoulder rim and its
+  // outward tangent, the jacket's side under the arm, and a point inside the jacket
+  const SN = [615, 646], SNT = [-0.885, 0.465], SJ = [537, 772], SI = [646, 742];
   const upperArm = $("upperArm"), foreArm = $("foreArm"), elbowJ = $("elbowJ"), shoulderJ = $("shoulderJ");
-  const armRim = $("armRim"), fold = $("fold"), cuffG = $("cuffG"), handG = $("handG");
+  const shRim = $("shRim"), armRim = $("armRim"), armShade = $("armShade"), seam = $("seam"), fold = $("fold"), cuffG = $("cuffG"), handG = $("handG");
   const torso = $("torso");
   const ids = (k) => [0, 1, 2, 3].map((i) => $(k + i));
   const fo = ids("fo"), fs = ids("fs"), ko = ids("ko"), ks = ids("ks");
@@ -125,15 +130,38 @@
     }
     const { E, ux, uy, R, fa, rel } = k;
     // slim tailored sleeve: shoulder cap, upper arm, elbow, forearm narrowing to the hem
-    upperArm.setAttribute("d", limb(SH, E, 31, 25, 2));
-    foreArm.setAttribute("d", limb(E, R, 25, 23, 1.5));
+    { // the sleeve starts under the shoulder piece, so its root never shows
+      const ux0 = E[0] - SH[0], uy0 = E[1] - SH[1], ul0 = Math.hypot(ux0, uy0) || 1;
+      upperArm.setAttribute("d", limb([SH[0] + ux0 / ul0 * 26, SH[1] + uy0 / ul0 * 26], E, 33, 27, 2.5));
+    }
+    foreArm.setAttribute("d", limb(E, R, 27, 26, 1.5));
     elbowJ.setAttribute("cx", f2(E[0])); elbowJ.setAttribute("cy", f2(E[1]));
-    shoulderJ.setAttribute("cx", f2(SH[0])); shoulderJ.setAttribute("cy", f2(SH[1]));
     // rim light along the edge of the upper arm that faces up/left
     let sx = E[0] - SH[0], sy = E[1] - SH[1]; const sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl;
     const side = sy < 0 ? 1 : -1;
     const n1 = [sy * side, -sx * side];
-    armRim.setAttribute("d", `M${f2(SH[0] + sx * 30 + n1[0] * 29)} ${f2(SH[1] + sy * 30 + n1[1] * 29)} L${f2(E[0] - sx * 14 + n1[0] * 23)} ${f2(E[1] - sy * 14 + n1[1] * 23)}`);
+    armRim.setAttribute("d", `M${f2(SH[0] + sx * 30 + n1[0] * 32)} ${f2(SH[1] + sy * 30 + n1[1] * 32)} L${f2(E[0] - sx * 14 + n1[0] * 25)} ${f2(E[1] - sy * 14 + n1[1] * 25)}`);
+    // the opposite edge sits in shadow, from the armpit to the elbow
+    armShade.setAttribute("d", `M${f2(SH[0] + sx * 34 - n1[0] * 26)} ${f2(SH[1] + sy * 34 - n1[1] * 26)} L${f2(E[0] - sx * 18 - n1[0] * 20)} ${f2(E[1] - sy * 18 - n1[1] * 20)}`);
+    // shoulder piece: from a point N on the jacket's shoulder line, over the top of the
+    // shoulder to the sleeve's upper edge (Pt), across the set-in seam to the lower edge
+    // (Pl), then back into the jacket (through the armpit when the arm is raised)
+    const SD = 42, nx = -sy, ny = sx;
+    const ea = [SH[0] + sx * SD + nx * 34, SH[1] + sy * SD + ny * 34], eb = [SH[0] + sx * SD - nx * 34, SH[1] + sy * SD - ny * 34];
+    const ang = (P) => Math.atan2(P[1] - SH[1], P[0] - SH[0]) * 180 / Math.PI;
+    const aN = ang(SN), dl = (P) => ((aN - ang(P)) % 360 + 360) % 360;
+    const [Pt, Pl] = dl(ea) < dl(eb) ? [ea, eb] : [eb, ea];
+    const dN = Math.hypot(Pt[0] - SN[0], Pt[1] - SN[1]);
+    const vx = SNT[0] + (Pt[0] - SN[0]) / dN, vy = SNT[1] + (Pt[1] - SN[1]) / dN, vl = Math.hypot(vx, vy) || 1;
+    const c1 = [SN[0] + vx / vl * dN * 0.38, SN[1] + vy / vl * dN * 0.38], c2 = [Pt[0] - sx * dN * 0.38, Pt[1] - sy * dN * 0.38];
+    const top = `M${f2(SN[0])} ${f2(SN[1])} C${f2(c1[0])} ${f2(c1[1])} ${f2(c2[0])} ${f2(c2[1])} ${f2(Pt[0])} ${f2(Pt[1])}`;
+    const mq = [(Pt[0] + Pl[0]) / 2 + sx * 12, (Pt[1] + Pl[1]) / 2 + sy * 12];
+    const seamD = `Q${f2(mq[0])} ${f2(mq[1])} ${f2(Pl[0])} ${f2(Pl[1])}`;
+    const w = clamp((0.35 - sy) / 0.9);
+    const U = [Pl[0] + (SJ[0] - Pl[0]) * w, Pl[1] + (SJ[1] - Pl[1]) * w];
+    shoulderJ.setAttribute("d", `${top} L${f2(Pt[0])} ${f2(Pt[1])} ${seamD} Q${f2(Pl[0] - sx * 24 * w)} ${f2(Pl[1] - sy * 24 * w + 30 * w)} ${f2(U[0])} ${f2(U[1])} L${f2(SI[0])} ${f2(SI[1])}Z`);
+    shRim.setAttribute("d", top);
+    seam.setAttribute("d", `M${f2(Pt[0])} ${f2(Pt[1])} ${seamD}`);
     // a crease on the inside of the elbow
     let kx = -sx + ux, ky = -sy + uy; const kl = Math.hypot(kx, ky);
     if (kl > 0.2) {
@@ -182,7 +210,7 @@
   }
 
   function render(p) {
-    const key = p.toFixed(4) + gesture + gT.toFixed(3) + gust.toFixed(3);
+    const key = p.toFixed(4) + gesture + gT.toFixed(3) + gust.toFixed(3) + gx.toFixed(3) + gy.toFixed(3);
     if (key === lastKey) return;
     lastKey = key;
 
@@ -197,10 +225,13 @@
     const think = seg(p, 0.44, 0.47) - seg(p, 0.58, 0.61);
     const tilt = -5 * seg(p, 0.07, 0.1) + 5 * seg(p, 0.14, 0.17) + 6 * think + 5 * look
       - 5 * seg(p, 0.79, 0.81) + 5 * seg(p, 0.85, 0.88) - 4 * seg(p, 0.92, 0.95);
-    const hX = 800 + turn * 10, hY = 360 + gust * 6;
-    head.setAttribute("transform", `translate(${hX.toFixed(2)} ${hY.toFixed(2)}) rotate(${tilt.toFixed(2)})`);
-    feat.setAttribute("transform", `translate(${(turn * 46).toFixed(2)} 0) scale(${(1 - Math.abs(turn) * 0.12).toFixed(3)} 1)`);
-    hair.setAttribute("transform", `translate(${(turn * 14).toFixed(2)} 0)`);
+    // he looks toward the cursor, less so while he is busy thinking or glancing away
+    const gw = 1 - Math.max(think, look), lgx = gx * gw, lgy = gy * gw;
+    const hX = 800 + turn * 10 + lgx * 5, hY = 360 + gust * 6 + lgy * 3;
+    const hTilt = tilt + lgx * 2.4;
+    head.setAttribute("transform", `translate(${hX.toFixed(2)} ${hY.toFixed(2)}) rotate(${hTilt.toFixed(2)})`);
+    feat.setAttribute("transform", `translate(${(turn * 46 + lgx * 8).toFixed(2)} ${(lgy * 4).toFixed(2)}) scale(${(1 - Math.abs(turn) * 0.12).toFixed(3)} 1)`);
+    hair.setAttribute("transform", `translate(${(turn * 14 + lgx * 3).toFixed(2)} 0)`);
     earL.setAttribute("opacity", clamp(1 + turn * 1.4).toFixed(3));
     earR.setAttribute("transform", `translate(${(-turn * 10).toFixed(2)} 0)`);
 
@@ -215,9 +246,17 @@
     pose.wx += think * 6 * Math.sin(p * Math.PI * 2 * 45);
     let nudge = seg(p, 0.31, 0.33) - seg(p, 0.35, 0.38);
     let push = combW;
+    let gSmile = 0;
     if (gesture) {
       const gu = seg(gT, 0, 0.25) - seg(gT, 0.75, 1);
-      const g = gesture === 1 ? POSE.glasses : mix(POSE.comb0, POSE.comb1, seg(gT, 0.25, 0.7));
+      let g;
+      if (gesture === 1) g = POSE.glasses;
+      else if (gesture === 2) g = mix(POSE.comb0, POSE.comb1, seg(gT, 0.25, 0.7));
+      else if (gesture === 3) {
+        g = { ...POSE.wave };
+        g.a += 24 * Math.sin(gT * Math.PI * 2 * 4.5) * (seg(gT, 0.22, 0.32) - seg(gT, 0.68, 0.78));
+      } else g = POSE.thumb;
+      if (gesture >= 3) gSmile = gu;
       // swing out to the side on the way up/down so the hand never crosses the shoulder
       pose = gu < 0.5 ? mix(pose, POSE.side, gu * 2) : mix(POSE.side, g, (gu - 0.5) * 2);
       if (gesture === 1) nudge = Math.max(nudge, seg(gT, 0.3, 0.42) - seg(gT, 0.42, 0.6));
@@ -225,7 +264,7 @@
     }
     // the whole upper body leans into each gesture
     torso.setAttribute("transform", `rotate(${(pose.lean + gust * 1.5).toFixed(2)} 800 1080)`);
-    drawArm(pose, hX, hY, tilt);
+    drawArm(pose, hX, hY, hTilt);
     glasses.setAttribute("transform", `translate(0 ${(-7 * nudge).toFixed(2)})`);
     // locks lift with the comb and blow back harder the faster you scroll
     const blow = push + gust;
@@ -233,10 +272,10 @@
 
     // ---- face ----
     const wink = seg(p, 0.8, 0.815) - seg(p, 0.845, 0.86);
-    const lx = -7 * think + 8 * look, ly = -6 * think;
+    const lx = -7 * think + 8 * look + lgx * 7, ly = -6 * think + lgy * 5;
     eyeL.setAttribute("transform", `translate(${lx.toFixed(2)} ${ly.toFixed(2)}) translate(-42 8) scale(1 ${(1 - wink * 0.9).toFixed(3)}) translate(42 -8)`);
     eyeR.setAttribute("transform", `translate(${lx.toFixed(2)} ${ly.toFixed(2)})`);
-    const smile = Math.max(waveW * 0.7, thumbW, pointW, seg(p, 0.88, 0.92));
+    const smile = Math.max(waveW * 0.7, thumbW, pointW, seg(p, 0.88, 0.92), gSmile);
     brows.setAttribute("transform", `translate(0 ${(-6 * smile - 7 * think).toFixed(2)})`);
     const my = 106 - smile * 4, cy = 110 + smile * 16 - think * 6;
     mouth.setAttribute("d", `M${(-22 - smile * 6 + think * 8).toFixed(2)} ${my.toFixed(2)} Q0 ${cy.toFixed(2)} ${(22 + smile * 6).toFixed(2)} ${(my - think * 4).toFixed(2)}`);
@@ -283,33 +322,90 @@
   }
 
   // occasional blink, skipped while the tab is hidden
+  const blink = () => { eyes.classList.add("blink"); setTimeout(() => eyes.classList.remove("blink"), 130); };
   function blinkLoop() {
     setTimeout(() => {
-      if (!document.hidden) {
-        eyes.classList.add("blink");
-        setTimeout(() => eyes.classList.remove("blink"), 130);
+      if (!document.hidden && !document.documentElement.classList.contains("toon-off")) {
+        blink();
+        const r = Math.random();
+        if (r < 0.22) setTimeout(blink, 260);                       // a quick double blink
+        else if (r < 0.4) {                                         // or a little eyebrow raise
+          brows.classList.add("raise");
+          setTimeout(() => brows.classList.remove("raise"), 750);
+        }
       }
       blinkLoop();
-    }, 3500 + Math.random() * 3000);
+    }, 3000 + Math.random() * 3200);
   }
 
-  // every so often, while resting near the top, he fixes his glasses or combs his hair
-  let nextGesture = 1;
+  // play one gesture on top of the current scroll pose
+  const GDUR = { 1: 1600, 2: 2000, 3: 2400, 4: 1900 };
+  function playGesture(id) {
+    if (gesture) return false;
+    gesture = id;
+    const dur = GDUR[id], t0 = performance.now();
+    const step = (now) => {
+      gT = clamp((now - t0) / dur);
+      lastKey = ""; render(current);
+      if (gT < 1) requestAnimationFrame(step);
+      else { gesture = 0; gT = 0; lastKey = ""; render(current); }
+    };
+    requestAnimationFrame(step);
+    return true;
+  }
+
+  // every so often, while resting near the top, he does something: glasses, wave, hair, thumbs-up
+  const IDLE = [1, 3, 2, 4];
+  let idleI = 0;
   function gestureLoop() {
     setTimeout(() => {
-      if (!document.hidden && current < 0.06 && !gesture) {
-        gesture = nextGesture; nextGesture = nextGesture === 1 ? 2 : 1;
-        const dur = gesture === 1 ? 1600 : 2000, t0 = performance.now();
-        const step = (now) => {
-          gT = clamp((now - t0) / dur);
-          lastKey = ""; render(current);
-          if (gT < 1) requestAnimationFrame(step);
-          else { gesture = 0; gT = 0; lastKey = ""; render(current); }
-        };
-        requestAnimationFrame(step);
-      }
+      if (!document.hidden && current < 0.06 && playGesture(IDLE[idleI])) idleI = (idleI + 1) % IDLE.length;
       gestureLoop();
-    }, 6500 + Math.random() * 3500);
+    }, 6000 + Math.random() * 3500);
+  }
+
+  // click or tap an empty part of the hero and he reacts
+  const REACT = [3, 4, 1, 2];
+  let reactI = 0;
+  function bindReactions() {
+    const hero = $("hero");
+    if (!hero) return;
+    hero.addEventListener("click", (e) => {
+      if (e.target.closest("a, button, input, textarea, label, [data-detail], [role='button']")) return;
+      if (current > 0.06) return;
+      if (playGesture(REACT[reactI])) reactI = (reactI + 1) % REACT.length;
+    });
+  }
+
+  // eyes and head follow the mouse (mouse only, and only while the hero is on screen)
+  let gazeRaf = null, gazeTs = 0, gazeIdle = null, headPt = null;
+  function gazeTick(ts) {
+    const dt = gazeTs ? Math.min(0.05, (ts - gazeTs) / 1000) : 0.016;
+    gazeTs = ts;
+    const k = 1 - Math.exp(-7 * dt);
+    gx += (tgx - gx) * k; gy += (tgy - gy) * k;
+    if (Math.abs(tgx - gx) < 0.002 && Math.abs(tgy - gy) < 0.002) { gx = tgx; gy = tgy; }
+    render(current);
+    if (gx !== tgx || gy !== tgy) gazeRaf = requestAnimationFrame(gazeTick);
+    else { gazeRaf = null; gazeTs = 0; }
+  }
+  function aimGaze(x, y) {
+    tgx = x; tgy = y;
+    if (gazeRaf === null) gazeRaf = requestAnimationFrame(gazeTick);
+  }
+  function bindGaze() {
+    const measure = () => { const r = head.getBoundingClientRect(); headPt = [r.left + r.width / 2, r.top + r.height * 0.45]; };
+    window.addEventListener("resize", () => { headPt = null; }, { passive: true });
+    window.addEventListener("scroll", () => { headPt = null; }, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || document.documentElement.classList.contains("toon-off")) return;
+      if (!headPt) measure();
+      aimGaze(clamp((e.clientX - headPt[0]) / (window.innerWidth * 0.45), -1, 1),
+              clamp((e.clientY - headPt[1]) / (window.innerHeight * 0.5), -1, 1));
+      clearTimeout(gazeIdle);
+      gazeIdle = setTimeout(() => aimGaze(0, 0), 4500);   // look back at the viewer when the mouse rests
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => aimGaze(0, 0));
   }
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -572,9 +668,15 @@
   updateTarget();
   current = target;
   render(current);
+  // gentle life stays on even with Reduce Motion: blinks, eyes following the mouse,
+  // and reactions the visitor asks for by clicking. Big unprompted movement does not.
+  blinkLoop();
+  bindGaze();
+  bindReactions();
   if (!reduceMotion) {
-    blinkLoop();
     gestureLoop();
+    // say hello with a wave shortly after the page opens at the top
+    if (current < 0.06) setTimeout(() => playGesture(3), 900);
     const title = document.querySelector(".hero-title");
     if (title) scramble(title);
   }

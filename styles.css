@@ -140,6 +140,33 @@ html.toon-off .wind { visibility: hidden; }
 #arm #fs2, #arm #ks2 { stroke-width: 11; }
 #arm #thO, #arm #thO2 { stroke-width: 16; }
 #arm #thS { stroke-width: 12.2; }
+/* ---------- cartoon: idle life ---------- */
+#head .nod { transform-origin: 0 150px; animation: nod 7.2s ease-in-out infinite; }
+@keyframes nod { 0%, 100% { transform: rotate(-0.9deg); } 50% { transform: rotate(1.1deg) translateY(2px); } }
+#sequence .tie { transform-origin: 800px 668px; animation: tie-sway 3.8s ease-in-out infinite; }
+@keyframes tie-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.6deg); } }
+#brows .bw { transition: transform 0.25s ease; }
+#brows.raise .bw { transform: translateY(-8px); }
+#glasses .glint { animation: glint 7.5s ease-in-out infinite; animation-delay: 1.2s; }
+@keyframes glint { 0% { transform: translateX(0); } 16%, 100% { transform: translateX(330px); } }
+#sequence .halo { transform-origin: 800px 400px; animation: halo 6s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.07); opacity: 1; } }
+#sequence .motes circle { opacity: 0; animation: mote 9s ease-in-out infinite; }
+#sequence .motes circle:nth-child(2) { animation-duration: 11s; animation-delay: -2s; }
+#sequence .motes circle:nth-child(3) { animation-duration: 8s; animation-delay: -5s; }
+#sequence .motes circle:nth-child(4) { animation-duration: 12s; animation-delay: -7s; }
+#sequence .motes circle:nth-child(5) { animation-duration: 10s; animation-delay: -3.5s; }
+#sequence .motes circle:nth-child(6) { animation-duration: 9.5s; animation-delay: -6s; }
+#sequence .motes circle:nth-child(7) { animation-duration: 7.5s; animation-delay: -1s; }
+#sequence .motes circle:nth-child(8) { animation-duration: 10.5s; animation-delay: -8s; }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 0.7; } 75% { opacity: 0.45; } 100% { transform: translate(14px, -90px); opacity: 0; } }
+[data-theme="light"] #sequence .motes { fill: #ff8a3d; }
+html.toon-off #head .nod, html.toon-off #sequence .tie, html.toon-off #glasses .glint,
+html.toon-off #sequence .halo, html.toon-off #sequence .motes circle { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  #head .nod, #sequence .tie, #glasses .glint, #sequence .halo, #sequence .motes circle { animation: none; }
+  #sequence .motes { display: none; }
+}
 /* slow breathing while the hero is on screen */
 #sequence .breathe { animation: breathe 4.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
