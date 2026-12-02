@@ -24,7 +24,7 @@
     "rest", "blink", "glance", "laugh",
     "wave-mid", "wave", "wave-tilt", "glasses",
     "think", "think-look",
-    "present-mid", "present", "present-look", "point",
+    "present-mid", "present", "point",
     "thumbs", "thumbs-wink",
     "cross-mid", "cross", "heart",
   ];
