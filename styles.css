@@ -132,10 +132,14 @@ html.toon-off .wind { visibility: hidden; }
   .wind { display: none; }
 }
 
-#arm .fo { fill: none; stroke: #c98a7e; stroke-width: 18; stroke-linecap: round; }
-#arm .fs { fill: none; stroke: #f4c6ad; stroke-width: 13; stroke-linecap: round; }
-#arm #thO { stroke-width: 22; }
-#arm #thS { stroke-width: 16.5; }
+#arm .fo { fill: none; stroke: #c98a7e; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+#arm .fs { fill: none; stroke: #f4c6ad; stroke-width: 10.4; stroke-linecap: round; stroke-linejoin: round; }
+#arm #fo0, #arm #ko0 { stroke-width: 12; }
+#arm #fs0, #arm #ks0 { stroke-width: 8.6; }
+#arm #fo2, #arm #ko2 { stroke-width: 14.6; }
+#arm #fs2, #arm #ks2 { stroke-width: 11; }
+#arm #thO, #arm #thO2 { stroke-width: 16; }
+#arm #thS { stroke-width: 12.2; }
 /* slow breathing while the hero is on screen */
 #sequence .breathe { animation: breathe 4.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

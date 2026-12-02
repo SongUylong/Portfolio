@@ -40,20 +40,20 @@
   // curl (fist), point (index stays out), thumb (thumbs-up), bend (+1 elbow
   // drops outward/down, -1 elbow lifts out to the side).
   const rot = (x, y, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); return [x * c - y * n, x * n + y * c]; };
-  const HS = 1.3, TIP = [19 * HS, -102 * HS];
+  const HS = 1.4, TIP = [20 * HS, -103 * HS];
   const fromTip = (tx, ty, a) => { const [ox, oy] = rot(TIP[0], TIP[1], a); return [tx - ox, ty - oy]; };
-  const P = (w, a, curl, point, thumb, bend, lean = 0) => ({ wx: w[0], wy: w[1], a, curl, point, thumb, bend, lean });
+  const P = (w, a, curl, point, thumb, bend, lean = 0, tip) => ({ wx: w[0], wy: w[1], a, curl, point, thumb, bend, lean, tw: tip ? 1 : 0, tx: tip ? tip[0] : 0, ty: tip ? tip[1] : 0 });
   const POSE = {
-    rest: P([-250, 700], -188, 0.35, 0, 0, -1, 0),
+    rest: P([-232, 790], -182, 0.3, 0, 0, 1, 0),
     side: P([-380, 330], -100, 0.2, 0, 0, -1, -1.5),
-    present: P([-70, 250], -36, 0, 0, 0, -1, 2),
+    present: P([-290, 250], -48, 0, 0, 0, -1, 2),
     wave: P([-196, 34], -8, 0, 0, 0, -1, -3.5),
     comb0: P([-150, -66], 48, 0.15, 0, 0, -1, -2),
     comb1: P([24, -116], 78, 0.25, 0, 0, -1, -1),
-    glasses: P(fromTip(-80, 2, 16), 16, 1, 1, 0, -1, -1.5),
+    glasses: P(fromTip(-80, 2, 16), 16, 1, 1, 0, -1, -1.5, [-80, 2]),
     think: P([-132, -12], 38, 0.55, 0, 0, -1, -2.5),
-    thumb: P([-190, 96], 0, 1, 0, 1, -1, -2),
-    point: P([-206, 118], -90, 1, 1, 0, -1, -4),
+    thumb: P([-190, 96], -80, 1, 0, 1, -1, -2),
+    point: P([-262, 150], -48, 1, 1, 0, -1, -4),
   };
   const TIMELINE = [
     [0, "rest"], [0.04, "rest"], [0.065, "side"], [0.09, "wave"], [0.15, "wave"],
@@ -77,65 +77,108 @@
     return mix(POSE.point, POSE.point, 0);
   }
 
-  const SH = [632, 672], L1 = 240, L2 = 226;
-  const sleeve = $("sleeve"), sleeveShade = $("sleeveShade"), fold = $("fold"), cuff = $("cuff"), handG = $("handG");
+  const SH = [566, 712], L1 = 258, L2 = 238;
+  const upperArm = $("upperArm"), foreArm = $("foreArm"), elbowJ = $("elbowJ"), shoulderJ = $("shoulderJ");
+  const armRim = $("armRim"), fold = $("fold"), cuffG = $("cuffG"), handG = $("handG");
   const torso = $("torso");
-  const fo = [0, 1, 2, 3].map((i) => $("fo" + i)), fs = [0, 1, 2, 3].map((i) => $("fs" + i));
-  const thO = $("thO"), thS = $("thS");
-  const KNUCK = [-20, -7, 6, 19], FLEN = [30, 38, 40, 36];
+  const ids = (k) => [0, 1, 2, 3].map((i) => $(k + i));
+  const fo = ids("fo"), fs = ids("fs"), ko = ids("ko"), ks = ids("ks");
+  const thO = $("thO"), thO2 = $("thO2"), thS = $("thS"), creases = $("creases");
+  // pinky -> index: knuckle, length, splay (deg)
+  const FK = [[-16, -53], [-6, -58], [5, -60], [16, -57]], FLEN = [34, 45, 50, 45], SPLAY = [-11, -4, 1, 6];
   const f2 = (v) => v.toFixed(1);
+  // a tapered limb from A (half-width wa) to B (half-width wb), with a gentle muscle curve
+  function limb(A, B, wa, wb, bulge) {
+    let nx = B[1] - A[1], ny = A[0] - B[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, wm = (wa + wb) / 2 + bulge;
+    return `M${f2(A[0] + nx * wa)} ${f2(A[1] + ny * wa)} Q${f2(mx + nx * wm)} ${f2(my + ny * wm)} ${f2(B[0] + nx * wb)} ${f2(B[1] + ny * wb)}` +
+      `L${f2(B[0] - nx * wb)} ${f2(B[1] - ny * wb)} Q${f2(mx - nx * wm)} ${f2(my - ny * wm)} ${f2(A[0] - nx * wa)} ${f2(A[1] - ny * wa)}Z`;
+  }
 
   function drawArm(q, hx, hy, tilt) {
     // wrist target from head space into camera space
     const [rx, ry] = rot(q.wx, q.wy, tilt);
-    const W = [hx + rx, hy + ry];
+    let W = [hx + rx, hy + ry];
     // two-bone IK; bend can pass through 0 (straight arm) so pose changes stay continuous
-    const dx = W[0] - SH[0], dy = W[1] - SH[1];
-    const d = clamp(Math.hypot(dx, dy), 60, L1 + L2 - 1);
-    const base = Math.atan2(dy, dx);
-    const b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
-    const ea = base + q.bend * b;
-    const E = [SH[0] + L1 * Math.cos(ea), SH[1] + L1 * Math.sin(ea)];
-    let ux = W[0] - E[0], uy = W[1] - E[1];
-    const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-    const R = [E[0] + ux * L2, E[1] + uy * L2];
-    const C = [R[0] - ux * 16, R[1] - uy * 16];
-    // one sleeve path with a rounded elbow
-    sleeve.setAttribute("d", `M${f2(SH[0])} ${f2(SH[1])} L${f2(E[0])} ${f2(E[1])} L${f2(C[0])} ${f2(C[1])}`);
-    // shading strip along the underside of the sleeve
+    const solve = (W) => {
+      const dx = W[0] - SH[0], dy = W[1] - SH[1];
+      const d = clamp(Math.hypot(dx, dy), 60, L1 + L2 - 1);
+      const b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+      const ea = Math.atan2(dy, dx) + q.bend * b;
+      const E = [SH[0] + L1 * Math.cos(ea), SH[1] + L1 * Math.sin(ea)];
+      let ux = W[0] - E[0], uy = W[1] - E[1];
+      const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const fa = Math.atan2(uy, ux) * 180 / Math.PI + 90;
+      let rel = ((q.a + tilt - fa) % 360 + 540) % 360 - 180;
+      rel = 40 * Math.tanh(rel / 40);
+      return { E, ux, uy, fa, rel, R: [E[0] + ux * L2, E[1] + uy * L2] };
+    };
+    let k = solve(W);
+    // fingertip poses (pushing the glasses): move the wrist so the tip lands on target
+    if (q.tw > 0.01) {
+      const [gx, gy] = rot(q.tx, q.ty, tilt);
+      for (let n = 0; n < 3; n++) {
+        const [ox, oy] = rot(TIP[0], TIP[1], k.fa + k.rel);
+        W = [W[0] + (hx + gx - ox - k.R[0]) * q.tw, W[1] + (hy + gy - oy - k.R[1]) * q.tw];
+        k = solve(W);
+      }
+    }
+    const { E, ux, uy, R, fa, rel } = k;
+    // slim tailored sleeve: shoulder cap, upper arm, elbow, forearm narrowing to the hem
+    upperArm.setAttribute("d", limb(SH, E, 31, 25, 2));
+    foreArm.setAttribute("d", limb(E, R, 25, 23, 1.5));
+    elbowJ.setAttribute("cx", f2(E[0])); elbowJ.setAttribute("cy", f2(E[1]));
+    shoulderJ.setAttribute("cx", f2(SH[0])); shoulderJ.setAttribute("cy", f2(SH[1]));
+    // rim light along the edge of the upper arm that faces up/left
     let sx = E[0] - SH[0], sy = E[1] - SH[1]; const sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl;
-    const o1 = [-sy * 20, sx * 20], o2 = [-uy * 20, ux * 20];
-    sleeveShade.setAttribute("d", `M${f2(SH[0] + o1[0])} ${f2(SH[1] + o1[1])} L${f2(E[0] + o1[0])} ${f2(E[1] + o1[1])} L${f2(C[0] + o2[0])} ${f2(C[1] + o2[1])}`);
-    sleeveShade.setAttribute("stroke-width", "30");
+    const side = sy < 0 ? 1 : -1;
+    const n1 = [sy * side, -sx * side];
+    armRim.setAttribute("d", `M${f2(SH[0] + sx * 30 + n1[0] * 29)} ${f2(SH[1] + sy * 30 + n1[1] * 29)} L${f2(E[0] - sx * 14 + n1[0] * 23)} ${f2(E[1] - sy * 14 + n1[1] * 23)}`);
     // a crease on the inside of the elbow
     let kx = -sx + ux, ky = -sy + uy; const kl = Math.hypot(kx, ky);
     if (kl > 0.2) {
       kx /= kl; ky /= kl;
-      const m = [E[0] + kx * 24, E[1] + ky * 24];
-      fold.setAttribute("d", `M${f2(m[0] - ky * 12)} ${f2(m[1] + kx * 12)} Q${f2(m[0] + kx * 6)} ${f2(m[1] + ky * 6)} ${f2(m[0] + ky * 12)} ${f2(m[1] - kx * 12)}`);
+      const m = [E[0] + kx * 14, E[1] + ky * 14];
+      fold.setAttribute("d", `M${f2(m[0] - ky * 9)} ${f2(m[1] + kx * 9)} Q${f2(m[0] + kx * 5)} ${f2(m[1] + ky * 5)} ${f2(m[0] + ky * 9)} ${f2(m[1] - kx * 9)}`);
     } else fold.setAttribute("d", "");
-    cuff.setAttribute("d", `M${f2(C[0])} ${f2(C[1])} L${f2(R[0] + ux * 4)} ${f2(R[1] + uy * 4)}`);
-    // the hand continues from the forearm; the wrist bends at most 60 degrees
-    const fa = Math.atan2(uy, ux) * 180 / Math.PI + 90;
-    let rel = ((q.a + tilt - fa) % 360 + 540) % 360 - 180;
-    rel = clamp(rel, -60, 60);
-    handG.setAttribute("transform", `translate(${f2(R[0])} ${f2(R[1])}) rotate(${(fa + rel).toFixed(2)})`);
-    // fingers
+    // the cuff sits square on the forearm; the hand pivots at the wrist (at most 40 degrees)
+    cuffG.setAttribute("transform", `translate(${f2(R[0])} ${f2(R[1])}) rotate(${fa.toFixed(2)})`);
+    // thumbs-up turns the wrist: the hand narrows, then shows the back of the fist
+    let turnW = Math.cos(Math.PI * clamp(q.thumb));
+    turnW = Math.sign(turnW || 1) * Math.max(Math.abs(turnW), 0.25);
+    handG.setAttribute("transform", `translate(${f2(R[0])} ${f2(R[1])}) rotate(${(fa + rel).toFixed(2)}) scale(${turnW.toFixed(3)} 1)`);
+    if (creases) creases.setAttribute("opacity", (0.7 * (1 - q.curl * 0.6)).toFixed(2));
+    // fingers: two joints each; curling shortens the first bone (it turns toward
+    // the viewer) and folds the rest back down over the palm, like a real fist
     for (let i = 0; i < 4; i++) {
       const c = i === 3 ? q.curl * (1 - q.point) : q.curl;
-      const len = FLEN[i] * (1 - c * 0.74);
-      const x = KNUCK[i];
-      const dd = `M${x} -52 Q${f2(x - c * 4)} ${f2(-56 - len * 0.6)} ${f2(x - c * 7)} ${f2(-58 - len)}`;
+      const [x, y] = FK[i], L = FLEN[i];
+      const sp = SPLAY[i] * (1 - c * 0.7) * Math.PI / 180;
+      const vx = Math.sin(sp), vy = -Math.cos(sp);
+      const a1 = L * 0.48 * (1 - c * 0.72), a2 = L * 0.52 * (1 - c);
+      const j = [x + vx * a1, y + vy * a1];
+      // the outer bones bend slightly toward the middle finger for a relaxed hand
+      const bx = vx - 0.06 * Math.sign(x + 1), bl = Math.hypot(bx, vy);
+      const t = [j[0] + bx / bl * a2, j[1] + vy / bl * a2];
+      const dd = a2 > 0.5 ? `M${x} ${y + 6} L${f2(j[0])} ${f2(j[1])} L${f2(t[0])} ${f2(t[1])}` : `M${x} ${y + 6} L${f2(j[0])} ${f2(j[1])}`;
       fo[i].setAttribute("d", dd); fs[i].setAttribute("d", dd);
+      const kd = c > 0.08 ? `M${f2(x - 1)} ${y + 1} L${f2(x - 2)} ${f2(y + 1 + 26 * c)}` : "";
+      ko[i].setAttribute("d", kd); ks[i].setAttribute("d", kd);
     }
-    // thumb: rests up-right, folds over a fist, or sticks out for a thumbs-up
-    let tx = 0.55 + (0.12 - 0.55) * q.thumb, ty = -0.83 + (-1 + 0.83) * q.thumb;
-    const tuck = q.curl * (1 - q.thumb) * 0.7;
-    tx += (-0.7 - tx) * tuck; ty += (-0.5 - ty) * tuck;
+    // thumb: rests up-right, tucks across a fist, or sticks up for a thumbs-up
+    // a thumbs-up points straight up on screen whatever the hand angle (kept on the thumb side)
+    let [ex, ey] = rot(0.1, -1, -(fa + rel)); ex = Math.max(ex * Math.sign(turnW), 0.35);
+    let tx = 0.62 + (ex - 0.62) * q.thumb, ty = -0.78 + (ey + 0.78) * q.thumb;
+    const tuck = q.curl * (1 - q.thumb) * 0.8;
+    tx += (-0.8 - tx) * tuck; ty += (-0.45 - ty) * tuck;
     const tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
-    const L = 28 + 4 * q.thumb, bx = 24, by = -26 - 12 * q.thumb;
-    const td = `M${bx} ${f2(by)} L${f2(bx + tx * L)} ${f2(by + ty * L)}`;
-    thO.setAttribute("d", td); thS.setAttribute("d", td);
+    const TL = 36 + 20 * q.thumb, B0 = [17 + 3 * q.thumb, -12 - 22 * q.thumb];
+    const M = [B0[0] + tx * TL * 0.55, B0[1] + ty * TL * 0.55];
+    const bend = (-0.25 - 0.35 * tuck) * (1 - q.thumb), cb = Math.cos(bend), sb = Math.sin(bend);
+    const T = [M[0] + (tx * cb - ty * sb) * TL * 0.45, M[1] + (tx * sb + ty * cb) * TL * 0.45];
+    thO.setAttribute("d", `M${B0[0]} ${f2(B0[1])} L${f2(M[0])} ${f2(M[1])} L${f2(T[0])} ${f2(T[1])}`);
+    thO2.setAttribute("d", `M${f2(M[0])} ${f2(M[1])} L${f2(T[0])} ${f2(T[1])}`);
+    thS.setAttribute("d", `M${B0[0]} ${f2(B0[1])} L${f2(M[0])} ${f2(M[1])} L${f2(T[0])} ${f2(T[1])}`);
   }
 
   function render(p) {

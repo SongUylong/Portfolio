@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="assets/img/logo.png" />
   <meta name="theme-color" content="#001029" />
   <meta name="description" content="Song Uylong — Full-Stack Developer in Phnom Penh, Cambodia." />
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
 </head>
 <body>
   <svg class="svg-filters" aria-hidden="true">
@@ -75,6 +75,11 @@
         <stop offset="0.5" stop-color="#141a2a" />
         <stop offset="1" stop-color="#2c2131" />
       </linearGradient>
+      <linearGradient id="armGrad" gradientUnits="userSpaceOnUse" x1="250" y1="400" x2="700" y2="760">
+        <stop offset="0" stop-color="#34436a" />
+        <stop offset="0.55" stop-color="#222c46" />
+        <stop offset="1" stop-color="#151b2b" />
+      </linearGradient>
       <linearGradient id="teeGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#e9edf5" />
         <stop offset="1" stop-color="#aeb8cc" />
@@ -95,38 +100,47 @@
       <g class="breathe">
       <!-- torso -->
       <g id="body">
-        <!-- white shirt -->
-        <path d="M736 600 L864 600 L846 1000 L754 1000 Z" fill="url(#teeGrad)" />
-        <!-- suit jacket -->
-        <path d="M430 1000 C440 760 540 655 690 615 L742 604 L782 830 L768 1000 Z" fill="url(#jacketGrad)" />
-        <path d="M1170 1000 C1160 760 1060 655 910 615 L858 604 L818 830 L832 1000 Z" fill="url(#jacketGrad)" />
-        <!-- notched lapels -->
-        <path d="M742 604 L688 626 L706 684 L684 700 L782 830 Z" fill="#1f2a44" />
-        <path d="M858 604 L912 626 L894 684 L916 700 L818 830 Z" fill="#232a42" />
-        <path d="M706 684 L684 700 M894 684 L916 700" stroke="#0b0f1a" stroke-width="3" stroke-linecap="round" />
-        <!-- seams, pocket square line, button -->
-        <path d="M566 676 C540 770 522 880 514 1000 M1034 676 C1060 770 1078 880 1086 1000" fill="none" stroke="#0a0e18" stroke-width="5" stroke-linecap="round" opacity="0.8" />
-        <path d="M612 792 L694 786" stroke="#0a0e18" stroke-width="5" stroke-linecap="round" />
-        <circle cx="782" cy="900" r="7" fill="#0a0e18" stroke="#3a4560" stroke-width="2" />
+        <!-- shirt (visible in the V and below the button) -->
+        <path d="M744 596 L856 596 L842 1080 L758 1080 Z" fill="url(#teeGrad)" />
+        <!-- slim single-breasted jacket: wearer's right panel (arm is rigged on top) -->
+        <path d="M744 598 C690 612 612 636 566 662 C542 676 530 702 532 742 C540 806 560 886 566 966 L570 1080 L774 1080 C786 1000 796 944 800 906 Z" fill="url(#jacketGrad)" />
+        <!-- wearer's left panel with the relaxed, hanging sleeve -->
+        <path d="M856 598 C910 612 988 636 1034 662 C1062 676 1086 704 1090 746 C1096 830 1102 950 1108 1080 L826 1080 C814 1000 804 944 800 906 Z" fill="url(#jacketGrad)" />
+        <path d="M1046 772 C1052 860 1056 970 1060 1080 L1108 1080 C1102 950 1096 830 1090 746 C1080 762 1062 772 1046 772 Z" fill="#0a0e18" opacity="0.28" />
+        <path d="M1046 772 C1052 860 1056 970 1060 1080" fill="none" stroke="#070a12" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+        <!-- princess seams and soft drape -->
+        <path d="M646 700 C632 800 640 920 648 1080 M954 700 C968 800 962 920 956 1080" fill="none" stroke="#0a0e18" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+        <path d="M1040 790 Q940 830 846 896 M576 800 Q670 840 756 898" fill="none" stroke="#0a0e18" stroke-width="2.5" stroke-linecap="round" opacity="0.35" />
+        <!-- notch lapels -->
+        <path d="M752 604 L718 640 L708 654 L684 660 C702 742 764 846 800 906 C786 820 766 710 752 604 Z" fill="#1c2540" />
+        <path d="M848 604 L882 640 L892 654 L916 660 C898 742 836 846 800 906 C814 820 834 710 848 604 Z" fill="#1e2440" />
+        <path d="M718 640 L708 654 M882 640 L892 654" stroke="#070a12" stroke-width="3" stroke-linecap="round" />
+        <path d="M752 606 C766 710 786 820 800 904 M848 606 C834 710 814 820 800 904" fill="none" stroke="#3b4a6e" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+        <!-- chest pocket with a white pocket square, one button -->
+        <path d="M896 790 L928 772 L946 786 Z" fill="#eef1f7" />
+        <path d="M884 790 L962 782 L963 793 L885 801 Z" fill="#0e1322" />
+        <circle cx="800" cy="914" r="7" fill="#0a0e18" stroke="#3a4560" stroke-width="2" />
+        <path d="M600 1046 L724 1040 M876 1040 L1000 1046" stroke="#0a0e18" stroke-width="4" stroke-linecap="round" opacity="0.7" />
         <!-- rim light -->
-        <path d="M910 614 C1060 655 1158 760 1168 1000" fill="none" stroke="#ff7a2e" stroke-width="7" stroke-linecap="round" opacity="0.75" />
-        <path d="M690 614 C540 655 442 760 432 1000" fill="none" stroke="#2196f3" stroke-width="6" stroke-linecap="round" opacity="0.5" />
+        <path d="M856 598 C988 636 1062 676 1090 746 C1096 830 1102 950 1108 1080" fill="none" stroke="#ff7a2e" stroke-width="6" stroke-linecap="round" opacity="0.7" />
+        <path d="M744 598 C612 636 542 676 532 742 C540 806 560 886 566 966" fill="none" stroke="#2196f3" stroke-width="5" stroke-linecap="round" opacity="0.45" />
       </g>
 
       <!-- neck -->
-      <path d="M748 500 L852 500 L858 622 Q800 660 742 622 Z" fill="url(#skinGrad)" />
-      <path d="M748 520 Q800 590 852 520 L852 500 L748 500 Z" fill="#b97f82" opacity="0.55" />
+      <path d="M744 500 L856 500 L860 616 Q800 650 740 616 Z" fill="url(#skinGrad)" />
+      <path d="M744 524 Q800 598 856 524 L856 500 L744 500 Z" fill="#b97f82" opacity="0.55" />
       <g id="collar">
-        <path d="M744 590 L800 652 L772 700 L726 622 Z" fill="#f3f5fa" stroke="#c3cad8" stroke-width="2.5" stroke-linejoin="round" />
-        <path d="M856 590 L800 652 L828 700 L874 622 Z" fill="#e6eaf2" stroke="#c3cad8" stroke-width="2.5" stroke-linejoin="round" />
-        <path d="M786 648 L814 648 L808 680 L792 680 Z" fill="#1d2a55" />
-        <path d="M792 680 L808 680 L826 905 L800 940 L774 905 Z" fill="#1d2a55" />
-        <path d="M790 700 L812 700 M788 730 L814 730 M786 760 L816 760 M784 790 L818 790 M782 820 L820 820 M780 850 L822 850 M778 880 L824 880" stroke="#2a3b72" stroke-width="3" opacity="0.7" />
+        <path d="M748 588 L800 640 L776 690 L734 618 Z" fill="#f3f5fa" stroke="#c3cad8" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M852 588 L800 640 L824 690 L866 618 Z" fill="#e6eaf2" stroke="#c3cad8" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- slim tie -->
+        <path d="M789 640 L811 640 L806 668 L794 668 Z" fill="#1d2a55" />
+        <path d="M794 668 L806 668 L818 884 L800 906 L782 884 Z" fill="#1d2a55" />
+        <path d="M794 668 L806 668 L812 780" fill="none" stroke="#2f427e" stroke-width="2" opacity="0.6" />
       </g>
 
       <g id="head" transform="translate(800 360)">
         <!-- hair volume behind the head -->
-        <path d="M-132 10 C-156 -120 -92 -212 0 -212 C92 -212 156 -120 132 10 C128 -10 120 -20 112 -22 L-112 -22 C-120 -20 -128 -10 -132 10 Z" fill="#120d19" />
+        <path d="M-122 24 C-152 -40 -154 -124 -112 -172 C-84 -206 -40 -216 -6 -202 Q0 -198 6 -202 C40 -216 84 -206 112 -172 C154 -124 152 -40 122 24 Z" fill="#120d19" />
 
         <!-- ears -->
         <g id="earL"><ellipse cx="-104" cy="14" rx="19" ry="30" fill="#e3ab9f" /><path d="M-110 2 Q-98 14 -108 28" fill="none" stroke="#b97f82" stroke-width="4" stroke-linecap="round" /></g>
@@ -174,38 +188,52 @@
           </g>
         </g>
 
-        <!-- hair: thick middle-part curtain fringe -->
+        <!-- hair: full mushroom cut, middle part, curtain fringe down to the brows -->
         <g id="hair">
-          <path d="M-128 -10 C-148 -130 -86 -208 0 -208 C86 -208 148 -130 128 -10 C122 -34 112 -42 102 -36 C98 -72 66 -112 6 -122 C-58 -112 -94 -72 -102 -36 C-112 -42 -122 -34 -128 -10 Z" fill="url(#hairGrad)" />
-          <!-- strand texture flowing from the part -->
-          <path d="M4 -200 C2 -170 4 -140 6 -122 M-10 -190 C-50 -170 -84 -130 -100 -60 M20 -190 C60 -170 92 -130 104 -60 M-30 -150 C-60 -130 -80 -100 -88 -60 M36 -150 C66 -130 84 -100 92 -60" fill="none" stroke="#2e2440" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M-120 14 C-148 -40 -152 -122 -112 -170 C-84 -204 -40 -214 -8 -200 Q0 -194 8 -200 C40 -214 84 -204 112 -170 C152 -122 148 -40 120 14 C110 -2 104 -10 98 -18 C90 -24 80 -30 70 -30 C62 -36 52 -40 42 -40 C32 -44 22 -50 14 -58 C8 -66 4 -72 2 -80 L-2 -80 C-4 -72 -8 -66 -14 -58 C-22 -50 -32 -44 -42 -40 C-52 -40 -62 -36 -70 -30 C-80 -30 -90 -24 -98 -18 C-104 -10 -110 -2 -120 14 Z" fill="url(#hairGrad)" />
+          <!-- anime sheen band across the crown -->
+          <path d="M-100 -124 C-84 -158 -52 -178 -18 -184 M22 -184 C56 -178 88 -158 104 -124" fill="none" stroke="#4b4568" stroke-width="10" stroke-linecap="round" opacity="0.5" />
+          <!-- strands sweeping out from the part -->
+          <path d="M-6 -194 C-28 -168 -56 -120 -70 -50 M-22 -186 C-62 -168 -100 -128 -112 -54 M6 -194 C28 -168 56 -120 70 -50 M22 -186 C62 -168 100 -128 112 -54 M-4 -176 C-10 -146 -16 -116 -24 -64 M4 -176 C10 -146 16 -116 24 -64" fill="none" stroke="#2a2138" stroke-width="3.5" stroke-linecap="round" opacity="0.9" />
           <g class="locks">
-            <path class="lock l1" d="M-104 -70 C-114 -50 -120 -24 -118 4 C-108 -24 -98 -44 -86 -60 Z" fill="url(#hairGrad)" />
-            <path class="lock l2" d="M-70 -104 C-80 -80 -88 -56 -90 -30 C-76 -54 -64 -76 -52 -94 Z" fill="url(#hairGrad)" />
-            <path class="lock l3" d="M-28 -118 C-36 -96 -46 -78 -58 -60 C-38 -74 -24 -92 -14 -112 Z" fill="url(#hairGrad)" />
-            <path class="lock l4" d="M30 -118 C38 -96 48 -78 60 -60 C40 -74 26 -92 16 -112 Z" fill="url(#hairGrad)" />
-            <path class="lock l5" d="M72 -104 C82 -80 90 -56 92 -30 C78 -54 66 -76 54 -94 Z" fill="url(#hairGrad)" />
-            <path class="lock l6" d="M104 -70 C114 -50 120 -24 118 4 C108 -24 98 -44 86 -60 Z" fill="url(#hairGrad)" />
-            <path class="lock l7" d="M-14 -206 C-10 -226 12 -232 28 -220 C12 -218 2 -212 -2 -204 Z" fill="#16101f" />
+            <path class="lock l1" d="M-124 -36 C-136 -10 -138 10 -132 26 C-124 10 -116 -6 -104 -20 Z" fill="url(#hairGrad)" />
+            <path class="lock l2" d="M-90 -40 C-92 -28 -90 -18 -84 -10 C-76 -22 -70 -32 -64 -42 Z" fill="url(#hairGrad)" />
+            <path class="lock l3" d="M-44 -56 C-44 -44 -42 -36 -36 -28 C-30 -38 -26 -46 -22 -58 Z" fill="url(#hairGrad)" />
+            <path class="lock l4" d="M44 -56 C44 -44 42 -36 36 -28 C30 -38 26 -46 22 -58 Z" fill="url(#hairGrad)" />
+            <path class="lock l5" d="M90 -40 C92 -28 90 -18 84 -10 C76 -22 70 -32 64 -42 Z" fill="url(#hairGrad)" />
+            <path class="lock l6" d="M124 -36 C136 -10 138 10 132 26 C124 10 116 -6 104 -20 Z" fill="url(#hairGrad)" />
+            <path class="lock l7" d="M-8 -198 C-4 -222 16 -232 34 -222 C18 -218 8 -210 4 -198 Z" fill="#16101f" />
           </g>
-          <path d="M44 -184 C96 -166 128 -116 126 -40" fill="none" stroke="#ff7a2e" stroke-width="6" stroke-linecap="round" opacity="0.55" />
-          <path d="M-60 -176 C-100 -150 -126 -100 -126 -40" fill="none" stroke="#2196f3" stroke-width="5" stroke-linecap="round" opacity="0.4" />
+          <path d="M44 -200 C98 -180 138 -124 136 -40" fill="none" stroke="#ff7a2e" stroke-width="6" stroke-linecap="round" opacity="0.55" />
+          <path d="M-56 -196 C-104 -168 -138 -112 -136 -40" fill="none" stroke="#2196f3" stroke-width="5" stroke-linecap="round" opacity="0.4" />
         </g>
       </g>
 
       <!-- right arm: shoulder-anchored two-bone rig driven by main.js -->
       <g id="arm">
-        <path id="sleeve" fill="none" stroke="url(#jacketGrad)" stroke-width="70" stroke-linecap="round" stroke-linejoin="round" />
-        <path id="sleeveShade" fill="none" stroke="#0b1020" stroke-width="70" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" />
-        <path id="fold" fill="none" stroke="#0a0e18" stroke-width="4" stroke-linecap="round" opacity="0.7" />
-        <path id="cuff" fill="none" stroke="#eef1f7" stroke-width="54" />
         <g id="handG">
-          <g id="handS" transform="scale(1.3)">
-          <path class="fo" id="fo0" /><path class="fs" id="fs0" /><path class="fo" id="fo1" /><path class="fs" id="fs1" /><path class="fo" id="fo2" /><path class="fs" id="fs2" /><path class="fo" id="fo3" /><path class="fs" id="fs3" />
-          <ellipse cx="0" cy="-34" rx="29" ry="30" fill="#f4c6ad" stroke="#c98a7e" stroke-width="3" />
-          <path id="thO" class="fo" /><path id="thS" class="fs" />
-          <path d="M-14 -44 Q-8 -40 -2 -44 M4 -44 Q10 -40 16 -44" fill="none" stroke="#c98a7e" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+          <g transform="scale(1.4)">
+            <path class="fo" id="fo0" /><path class="fo" id="fo1" /><path class="fo" id="fo2" /><path class="fo" id="fo3" /><path class="fo" id="thO" />
+            <path id="palm" d="M-11 8 C-13 -2 -20 -16 -22 -34 C-23 -44 -21 -52 -16 -55 C-8 -61 8 -63 18 -59 C23 -56 24 -50 23 -42 C22 -30 26 -18 21 -6 C17 0 13 4 11 8 Z" fill="#f4c6ad" stroke="#c98a7e" stroke-width="2.2" stroke-linejoin="round" />
+            <path class="fs" id="fs0" /><path class="fs" id="fs1" /><path class="fs" id="fs2" /><path class="fs" id="fs3" />
+            <path id="creases" d="M-17 -38 Q-2 -32 12 -42 M-14 -26 Q0 -22 8 -30 M14 -6 Q8 -20 12 -36" fill="none" stroke="#d99b8a" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+            <g id="folds"><path class="fo" id="ko0" /><path class="fs" id="ks0" /><path class="fo" id="ko1" /><path class="fs" id="ks1" /><path class="fo" id="ko2" /><path class="fs" id="ks2" /><path class="fo" id="ko3" /><path class="fs" id="ks3" /></g>
+            <path class="fo" id="thO2" /><path class="fs" id="thS" />
           </g>
+        </g>
+        <use href="#armBody" fill="#070a12" stroke="#070a12" stroke-width="6" stroke-linejoin="round" />
+        <g id="armBody" fill="url(#armGrad)">
+          <path id="upperArm" /><path id="foreArm" /><circle id="elbowJ" r="25" />
+        </g>
+        <!-- shoulder cap blends the sleeve into the jacket (no outline) -->
+        <circle id="shoulderJ" r="36" fill="url(#armGrad)" />
+        <path id="armRim" fill="none" stroke="#2196f3" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+        <path id="fold" fill="none" stroke="#070a12" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+        <!-- sleeve hem, shirt cuff peeking out, two sleeve buttons -->
+        <g id="cuffG">
+          <rect x="-21" y="-12" width="42" height="16" rx="3" fill="#eef1f7" stroke="#aab4c8" stroke-width="2" />
+          <path d="M-25 2 L25 2" stroke="#070a12" stroke-width="4" stroke-linecap="round" />
+          <circle cx="-15" cy="14" r="3" fill="#0a0e18" /><circle cx="-15" cy="24" r="3" fill="#0a0e18" />
         </g>
       </g>
       </g>
@@ -1191,6 +1219,6 @@ song_uylong — full-stack developer
 
   </main>
 
-  <script src="main.js?v=28"></script>
+  <script src="main.js?v=39"></script>
 </body>
 </html>
