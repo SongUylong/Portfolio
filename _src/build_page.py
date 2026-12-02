@@ -385,7 +385,7 @@ def build_main():
       <span class="hud-corner hud-br" aria-hidden="true"></span>
       <div class="hero-left">
         <p class="kicker"><span class="status-dot" aria-hidden="true"></span>OPEN TO TECH OPPORTUNITIES</p>
-        <h1 class="hero-title"><span>Song</span><span class="accent">Uylong</span></h1>
+        <h1 class="hero-title"><span>Song</span> <span class="accent">Uylong</span></h1>
         <p class="hero-role">Full-stack developer</p>
         <p class="hero-sub">Based in Phnom Penh. I ship web and mobile apps, and handle tech and design for global youth programs.</p>
         <div class="cta-row">
