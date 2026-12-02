@@ -320,8 +320,7 @@
   updateTarget();
   current = target;
   render(current);
-  // the cartoon: blinks, gaze and click reactions always; idle gestures and breathing only
-  // without Reduce Motion (see toon.js)
+  // the cartoon always animates, Reduce Motion or not (see toon.js)
   if (toon) toon.start();
   if (!reduceMotion) {
     const title = document.querySelector(".hero-title");

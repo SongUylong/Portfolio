@@ -10,9 +10,9 @@
   const figure = $("figure");
   if (!figure) return;
 
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const forceMotion = new URLSearchParams(location.search).get("motion") === "full";
-  const reduced = () => motion.matches && !forceMotion;
+  // Eric's call (2026-12-02): the figure always animates, even with Reduce Motion on.
+  // The rest of the page still respects the setting.
+  const reduced = () => false;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (v) => { const t = clamp(v); return t * t * (3 - 2 * t); };
   const f = (v) => v.toFixed(1);
@@ -279,7 +279,6 @@
     addEventListener("resize", measure, { passive: true });
     if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
     document.addEventListener("visibilitychange", scheduleAmbient);
-    if (!forceMotion) motion.addEventListener("change", motionChanged);
     // Clicking the open hero area makes him wave, then laugh, alternately.
     $("hero")?.addEventListener("click", (event) => {
       if (event.target.closest("a, button, input, textarea, label, [data-detail], [role='button']")) return;
