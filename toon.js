@@ -1026,45 +1026,27 @@
   }
   const wearers = new Set();
 
-  /* ---------- turning round ----------
-     A quick pirouette: the figure narrows to its edge and comes back as the other side.
-     One and a half turns, so a change of clothes can hide in the first or last edge. */
-  const SPIN = 0.86;
-  let spin = null, keepFront = false, glints = [];
+  /* ---------- front and back ----------
+     Changing side is a short dissolve: the old drawing fades out on top of the new one. */
+  const FADE = 0.24;
+  let ghost = null, keepFront = false;
   const wanted = () => (base.view === "back" && !keepFront && !fx ? { view: "back", worn: "kit" } : { view: "front", worn: fx ? worn : wear });
   function turnTo(instant) {
     const w = wanted();
     if (w.view === view && w.worn === worn) return;
-    if (instant || calm() || w.view === view) { view = w.view; worn = w.worn; return; }
-    if (spin) return;
-    spin = { t: 0, edge: 0, to: w };
-    if (w.worn !== worn || w.view === "back") for (let i = 0; i < 16; i++) glints.push({ x: 512 + rnd(-360, 360), y: rnd(330, 1080), r: rnd(14, 38), t: -rnd(0.12, 0.8), life: rnd(0.4, 0.75), c: ["#fff", "#daff3e", "#d84bd6", "#7cc6ff"][i % 4] });
-    vel.hop += 430;
-  }
-  function stepSpin(dt) {
-    for (const q of glints) q.t += dt / q.life;
-    glints = glints.filter((q) => q.t < 1);
-    if (!spin) { turnTo(); return; }
-    spin.t = Math.min(1, spin.t + dt / SPIN);
-    const edge = Math.floor(angle() / Math.PI + 0.5);
-    while (spin.edge < edge) {
-      spin.edge++;
-      view = view === "front" ? "back" : "front";
-      if (view === "back") worn = "kit"; else if (spin.edge === 3) worn = spin.to.worn;
+    if (!instant && !calm()) {
+      const c = ghost ? ghost.c : document.createElement("canvas");
+      c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0);
+      ghost = { c, t: 0 };
     }
-    if (spin.t >= 1) { spin = null; vel.hairX += 16; vel.lean += 2.2; vel.roll += 30; turnTo(); }
+    view = w.view; worn = w.worn;
   }
-  function angle() { const t = spin.t; return 3 * Math.PI * (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2); }
-  function drawSpin() {
-    if (spin) { // streaks wrap round him
-      ctx.lineCap = "round"; const a = angle();
-      for (const [y, w, off, c] of [[640, 270, 0, "#fff"], [800, 300, 2.1, "#d84bd6"], [960, 290, 4.2, "#7cc6ff"], [1110, 250, 1.2, "#fff"]]) {
-        ctx.globalAlpha = Math.sin(spin.t * Math.PI) * 0.75; ctx.strokeStyle = c; ctx.lineWidth = 6;
-        const s = (a * 1.15 + off) % (Math.PI * 2); ctx.beginPath(); ctx.ellipse(512, y, w, 40, 0, s, s + 1.5); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-    for (const q of glints) if (q.t > 0) { ctx.beginPath(); star(q.x, q.y, q.r * Math.sin(q.t * Math.PI), q.t); ctx.fillStyle = q.c; ctx.fill(); }
+  function stepSide(dt) {
+    if (ghost && (ghost.t += dt / FADE) >= 1) ghost = null;
+    turnTo();
+  }
+  function drawGhost() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - smooth(ghost.t); ctx.drawImage(ghost.c, 0, 0, canvas.width, canvas.height); ctx.restore();
   }
 
   function draw() {
@@ -1074,8 +1056,6 @@
     ctx.lineJoin = "round"; ctx.lineCap = "butt";
     // jump: squash and stretch about the feet
     ctx.translate(512, 1536); ctx.scale(1 + v.squash * 0.6 - v.hop * 0.00012, 1 - v.squash + v.hop * 0.0002); ctx.translate(-512, -1536 - v.hop);
-    ctx.save();
-    if (spin) { ctx.translate(512, 0); ctx.scale(Math.max(0.05, Math.abs(Math.cos(angle()))), 1); ctx.translate(-512, 0); }
     br = alive * Math.sin(T * 1.75);
     const l = solve("L"), r = solve("R");
     const kitted = worn === "kit", sleeve = kitted ? kitArm : drawSleeve;
@@ -1088,8 +1068,6 @@
     // hand first would hide under the cuff's own sleeve, so: sleeve, then hand and cuff
     sleeve(l); drawHand(l);
     if (top) drawHand(r);
-    ctx.restore();
-    if (spin || glints.length) drawSpin();
     if (fx || dust.length || specks.length) drawFx();
     if (visibleTo > 1290) { // no hard edge at the knees
       ctx.setTransform(k, 0, 0, k, -BOX.x * k, -BOX.y * k);
@@ -1097,6 +1075,7 @@
       g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000");
       ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = g; ctx.fillRect(BOX.x, 1290, BOX.w, 320); ctx.globalCompositeOperation = "source-over";
     }
+    if (ghost) drawGhost();
   }
 
   /* ---------- frame loop ---------- */
@@ -1108,7 +1087,7 @@
   function frame(ts) {
     raf = 0;
     now = performance.now();
-    const magic = fx || dust.length || specks.length || spin || glints.length, busy = now < awakeUntil || over || magic;
+    const magic = fx || dust.length || specks.length || ghost, busy = now < awakeUntil || over || magic;
     // idle, or only dimly visible behind phone content: draw every other frame
     if ((!busy || (!onScreen() && !magic)) && ts - lastDraw < 30) { raf = requestAnimationFrame(frame); return; }
     const dt = lastTs ? clamp((ts - lastTs) / 1000, 0.001, 0.05) : 0.016;
@@ -1130,7 +1109,7 @@
     if (nextR && Math.abs(to.rf - v.rf) < Math.max(26, Math.abs(vel.rf) * 0.2)) { handR = nextR; nextR = null; v.popR = 0.8; vel.popR = 2; }
     const energy = stepSprings(dt);
     if (magic) stepFx(dt);
-    stepSpin(dt);
+    stepSide(dt);
     if (v.zoom !== zoomed) place();
     draw();
     cost = cost * 0.9 + (performance.now() - now) * 0.1;
@@ -1251,11 +1230,11 @@
     _wear: (name) => { wear = worn = name; draw(); },
     _go: (id) => { clearTimeout(sectionTimer); want = id; setSection(id); },
     _freeze: (id, name) => { // for still checks: settle in a pose without animation
-      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); base = SCENES[id]; section = id; over = name || null; aim(); spin = null; glints = []; turnTo(true);
+      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); base = SCENES[id]; section = id; over = name || null; aim(); ghost = null; turnTo(true);
       for (const key of KEYS) { v[key] = to[key]; vel[key] = 0; }
       const s = { ...base, ...(over || {}) }; handL = L[s.l]; handR = R[s.r]; nextL = nextR = null; v.popL = v.popR = 1;
       cancelAnimationFrame(raf); raf = 0; draw();
     },
-    _state: () => ({ section, over, fx: !!fx, view, worn, spinning: !!spin, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
+    _state: () => ({ section, over, fx: !!fx, view, worn, fading: !!ghost, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
   };
 })();
