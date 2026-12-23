@@ -331,7 +331,7 @@ html:not(.motion) :is(.sheet-panel, .sheet-backdrop) { transition: none; }
 .motion-toggle:hover { border-color: var(--accent); color: var(--ink); }
 
 /* ---------- scroll-driven, off the main thread; browsers without it just skip these ---------- */
-@supports (animation-timeline: view()) {
+@supports (animation-timeline: view()) { @media (min-width: 900px) { /* each of these is a layer that never goes away: too much for a phone */
   .motion .hero-title .hw { animation: slip-left linear both; animation-timeline: scroll(root); animation-range: 8vh 80vh; }
   .motion .hero-title .hw + .hw { animation-name: slip-right; }
   @keyframes slip-left { to { transform: translate3d(-9vw, 0, 0); } }
@@ -342,16 +342,6 @@ html:not(.motion) :is(.sheet-panel, .sheet-backdrop) { transition: none; }
   .motion .footer-card { animation: footer linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   @keyframes footer { from { transform: translate3d(0, 50px, 0) scale(0.9); opacity: 0.2; } }
 
-  /* phones: project cards swing as they pass through the carousel */
-  @media (max-width: 899px) {
-    .motion .snap-track > * { animation: swing linear both; animation-timeline: view(inline); }
-    @keyframes swing {
-      0% { transform: perspective(900px) translate3d(-14%, 0, 0) rotateY(-38deg) scale(0.84); opacity: 0.35; }
-      38%, 62% { transform: perspective(900px); opacity: 1; }
-      100% { transform: perspective(900px) translate3d(14%, 0, 0) rotateY(38deg) scale(0.84); opacity: 0.35; }
-    }
-    .motion .rail-left .head-prop { translate: 0 0; }
-  }
   /* wide screens: columns of posters drift at different speeds */
   @media (min-width: 900px) {
     .motion .poster-wall.is-cols { view-timeline: --wall block; }
@@ -359,7 +349,7 @@ html:not(.motion) :is(.sheet-panel, .sheet-backdrop) { transition: none; }
     .motion .wall-col:nth-child(1) { --d: 46px; } .motion .wall-col:nth-child(2) { --d: -30px; } .motion .wall-col:nth-child(3) { --d: 22px; } .motion .wall-col:nth-child(4) { --d: -52px; }
     @keyframes drift { from { transform: translate3d(0, var(--d), 0); } to { transform: translate3d(0, calc(var(--d) * -1), 0); } }
   }
-}
+} }
 
 @media (min-width: 900px) { .head-prop { display: none; } .rail-left { position: sticky; } }
 @media (max-width: 899px) {
@@ -377,3 +367,31 @@ html:not(.motion) :is(.sheet-panel, .sheet-backdrop) { transition: none; }
   .motion .is-in :is(.job-points, .prog-did) { animation: tick 0.6s var(--soft) 0.16s backwards; }
   .motion .panel.reveal.is-in::before { animation: none; }
 }
+
+/* ---------- phones: the same page from far fewer moving layers ---------- */
+@media (max-width: 899px) {
+  /* sections far from the screen are skipped; motion.js writes down their height first */
+  .skips main > section:not(#hero, #player), .skips .ribbons { content-visibility: auto; contain-intrinsic-height: var(--h); }
+  /* full-screen masks and wide blurs are paid for again on every frame */
+  .ambient-glow { -webkit-mask-image: none; mask-image: none; opacity: 0.7; }
+  .hero::before { -webkit-mask-image: none; mask-image: none; background: linear-gradient(180deg, transparent, rgba(var(--surf), 0.85) 35%, rgba(var(--surf), 0.85) 72%, transparent); }
+  .hero-title, .section-heading { text-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); }
+  .hero-title .accent { text-shadow: 3px 0 0 rgba(33, 150, 243, 0.55); }
+  .section-copy, .hero-sub, .hero-role { text-shadow: none; }
+  .dock, .ribbon-b { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
+  .glow { will-change: auto; }
+  .wind i:nth-child(n + 3) { display: none; }
+  /* groups arrive together instead of tile by tile */
+  .motion .skill-card.is-in .tile, .motion .contact-card.is-in .contact-row, .motion .wins.is-in .win, .motion .rail-left.is-in .mini-stats span { animation: none; }
+  .motion .reveal:not(.is-in) .tile { opacity: 1; }
+  .motion .is-in :is(.tile-grid, .mini-stats, ul) { animation: tick 0.6s var(--soft) 0.12s backwards; }
+  .motion .poster-tile.is-in { animation: rise 0.6s var(--soft) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+  .motion .job-card.reveal.is-in, .motion .edu-card.reveal.is-in { animation: rise 0.8s var(--soft) backwards; }
+  .prog-list.is-stack .prog-card { will-change: auto; }
+  /* the project in the middle of the carousel stands out */
+  .motion .snap-track > * { transform: scale(0.95); transition: transform 0.4s var(--out); }
+  .motion .snap-track > .is-focus { transform: none; }
+}
+/* this phone keeps dropping frames: no endless loops */
+.is-slow .wind { display: none !important; }
+.is-slow .prop img { animation: none !important; }

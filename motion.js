@@ -11,6 +11,7 @@
   const on = () => root.classList.contains("motion");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const toon = window.Toon || null;
+  const phone = innerWidth < 900; // at load: phones get the same scenes built from far fewer moving layers
 
   /* ---------- text and order: done before the first paint ---------- */
   function split(el) {
@@ -26,11 +27,12 @@
           if (!part.trim()) { frag.append(" "); continue; }
           const word = document.createElement("span");
           word.className = "word"; word.setAttribute("aria-hidden", "true");
-          for (const ch of part) {
+          // phones move whole words (each moving piece is a layer of its own); the name in the hero keeps its letters
+          for (const ch of phone && !el.closest(".hero-title") ? [part] : part) {
             const s = document.createElement("span");
             s.className = "ch"; s.textContent = ch;
             s.style.setProperty("--n", n); s.style.setProperty("--rot", `${n % 2 ? -16 : 20}deg`);
-            n++;
+            n += ch.length > 1 ? 3 : 1;
             word.append(s);
           }
           frag.append(word);
@@ -74,8 +76,11 @@
     const text = el.textContent, m = text.match(/^(.*?)([\d,]+)(.*)$/);
     if (!m) return;
     const to = +m[2].replace(/,/g, ""), commas = m[2].includes(","), start = performance.now();
+    let shown = 0;
     (function step(now) {
       const t = clamp((now - start) / 1300), n = Math.round(to * (1 - Math.pow(1 - t, 4)));
+      if (t < 1 && phone && now - shown < 60) { requestAnimationFrame(step); return; }
+      shown = now;
       el.textContent = t < 1 ? m[1] + (commas ? n.toLocaleString("en-US") : n) + m[3] : text;
       if (t < 1) requestAnimationFrame(step);
     })(start);
@@ -85,7 +90,7 @@
     el.classList.add("is-in");
     all("[data-split]", el).forEach((s) => s.classList.add("is-in"));
     if (!on()) return;
-    all("[data-scramble]", el).forEach(scramble);
+    if (!phone) all("[data-scramble]", el).forEach(scramble); // new text every frame means a new layout every frame
     all("[data-count]", el).forEach(countUp);
   }
   const seen = new IntersectionObserver((entries) => {
@@ -98,8 +103,20 @@
   let raf = 0, last = 0, lastY = scrollY;
   const drivers = []; // { el, live, measure(), step(dt) -> still moving? }
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  // Phones differ a lot, so watch the real frame times while scrolling and step down if they stay long.
+  let late = 0, avg = 16;
+  function pace(ms) {
+    if (ms > 250 || performance.now() < 3000) return; // a pause or the page still loading, not a slow frame
+    avg += (ms - avg) * 0.06;
+    late = avg > 22 ? late + 1 : 0;
+    if (late < 40) return;
+    late = 0; avg = 16;
+    root.classList.add("is-slow");
+    toon?.slower();
+  }
   function frame(ts) {
     raf = 0;
+    if (last && phone) pace(ts - last);
     const dt = last ? clamp((ts - last) / 1000, 0.001, 0.05) : 0.016;
     last = ts;
     S.y = scrollY;
@@ -158,7 +175,7 @@
       if (toon) toon.scroll(p, S.speed * m, -S.mx * 12 * m, -S.my * 7 * m, S.y);
       if (m) {
         const gx = S.mx * 46, gy = S.my * 34 - p * 60;
-        for (const g of glows) g.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
+        if (!small) for (const g of glows) g.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
         const drag = clamp(S.speed / 2600, -1, 1) * -26;
         for (const q of propList) if (q.on) q.el.style.transform =
           `translate3d(${(q.x + S.mx * -34 * q.z).toFixed(1)}px,${(q.y + (S.my * -24 + drag) * q.z - (small ? (S.y - q.from) * 0.35 * q.z : 0)).toFixed(1)}px,0)`;
@@ -233,7 +250,7 @@
     gallery = drive(work, {
       measure() {
         const want = on() && S.W >= 1000 && S.H >= 620;
-        if (!want) { if (pinned) release(); pinned = false; barW = $("workBar").parentElement.offsetWidth; return; }
+        if (!want) { if (focus < 0) hud(0, 0); if (pinned) release(); pinned = false; barW = $("workBar").parentElement.offsetWidth; return; }
         pinned = true;
         root.classList.add("pin-work");
         track.style.transform = "none";
@@ -310,7 +327,7 @@
         list.classList.add("is-stack");
       },
       step() {
-        if (!stack) return false;
+        if (!stack || S.W < 900) return false;
         let over = 0; // how much of the pile already lies on this card
         for (let i = cards.length - 1; i >= 0; i--) {
           cards[i].style.transform = over ? `scale(${(1 - over * 0.045).toFixed(4)})` : "";
@@ -378,7 +395,7 @@
     plane.style.cssText = `position:absolute;left:0;top:0;offset-path:path("${d}");offset-rotate:auto;offset-anchor:50% 50%`;
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", d);
-    const len = path.getTotalLength(), dots = 26;
+    const len = path.getTotalLength(), dots = phone ? 12 : 26;
     for (let i = 1; i < dots; i++) {
       const p = path.getPointAtLength(len * i / dots), dot = document.createElement("i");
       dot.className = "trail"; dot.style.translate = `${p.x}px ${p.y}px`;
@@ -493,13 +510,22 @@
   let measureTimer = 0;
   function measure() {
     S.W = innerWidth; S.H = innerHeight;
+    root.classList.remove("skips");
     layWall();
     for (const d of drivers) d.measure?.();
     for (const d of drivers) if (d !== gallery) d.measure?.(); // the gallery changes where later sections start
     S.max = Math.max(1, root.scrollHeight - S.H);
     if (toon) toon.measure();
+    // phones: sections far from the screen are not laid out or painted at all. Their exact heights are
+    // written down first, so nothing jumps and every measured position stays right.
+    if (S.W < 900) {
+      const sizes = far.map((el) => { const c = getComputedStyle(el); return el.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth); });
+      far.forEach((el, i) => el.style.setProperty("--h", `${sizes[i]}px`));
+      root.classList.add("skips");
+    }
     kick();
   }
+  const far = all("main > section, .ribbons").filter((el) => el.id !== "hero" && el.id !== "player");
   function remeasure() { clearTimeout(measureTimer); measureTimer = setTimeout(measure, 120); }
 
   function setMotion(want) {
