@@ -81,7 +81,7 @@
       const t = clamp((now - start) / 1300), n = Math.round(to * (1 - Math.pow(1 - t, 4)));
       if (t < 1 && phone && now - shown < 60) { requestAnimationFrame(step); return; }
       shown = now;
-      el.textContent = t < 1 ? m[1] + (commas ? n.toLocaleString("en-US") : n) + m[3] : text;
+      (el.firstChild || el).textContent = t < 1 ? m[1] + (commas ? n.toLocaleString("en-US") : n) + m[3] : text;
       if (t < 1) requestAnimationFrame(step);
     })(start);
   }
@@ -100,18 +100,19 @@
 
   /* ---------- the loop ---------- */
   const S = { y: scrollY, W: innerWidth, H: innerHeight, max: 1, smoothY: scrollY, speed: 0, px: 0, py: 0, mx: 0, my: 0 };
-  let raf = 0, last = 0, lastY = scrollY;
+  let raf = 0, last = 0, lastY = scrollY, nowY = scrollY;
   const drivers = []; // { el, live, measure(), step(dt) -> still moving? }
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   // Phones differ a lot, so watch the real frame times while scrolling and step down if they stay long.
+  if (phone && navigator.deviceMemory <= 3) root.classList.add("is-lite"); // Android tells; other browsers leave it to pace()
   let late = 0, avg = 16;
   function pace(ms) {
     if (ms > 250 || performance.now() < 3000) return; // a pause or the page still loading, not a slow frame
     avg += (ms - avg) * 0.06;
     late = avg > 22 ? late + 1 : 0;
-    if (late < 40) return;
+    if (late < 24) return;
     late = 0; avg = 16;
-    root.classList.add("is-slow");
+    root.classList.add("is-slow", "is-lite");
     toon?.slower();
   }
   function frame(ts) {
@@ -119,7 +120,7 @@
     if (last && phone) pace(ts - last);
     const dt = last ? clamp((ts - last) / 1000, 0.001, 0.05) : 0.016;
     last = ts;
-    S.y = scrollY;
+    S.y = nowY;
     const v = (S.y - lastY) / dt;
     lastY = S.y;
     S.speed += (v - S.speed) * (1 - Math.exp(-dt * 12));
@@ -149,6 +150,7 @@
   const player = $("player");
   let shownTop = 0, shownEnd = 0; // the stretch after the hero where he turns his back and nothing covers him
   const dim = $("contentDim"), beam = $("scrollBeam"), props = $("props"), glows = all(".glow");
+  const freeBeam = CSS.supports("animation-timeline: scroll()"); // then motion.css moves it without any script
   let lastDim = -1, isPast = false, spotUntil = 0;
   // Bring the figure forward for a moment, e.g. while he changes clothes behind phone content.
   function spotlight(ms) {
@@ -162,7 +164,7 @@
     measure() { shownTop = player ? topOf(player) : S.H; shownEnd = shownTop + (player ? player.offsetHeight : 0); },
     step() {
       const m = on() ? 1 : 0, small = S.W < 900, p = clamp(S.smoothY / S.max);
-      beam.style.transform = `scaleX(${clamp(S.y / S.max).toFixed(4)})`;
+      if (!freeBeam) beam.style.transform = `scaleX(${clamp(S.y / S.max).toFixed(4)})`;
       const light = root.dataset.theme === "light", most = light ? (S.W >= 1440 ? 0.8 : 1) : S.W >= 1440 ? 0.42 : S.W >= 900 ? 0.55 : 0.84;
       // on phones the end of the hero lies over him; then he is clear until the first cards arrive
       const early = small ? Math.min(clamp((S.y - S.H * 0.55) / (S.H * 0.3)), clamp((shownTop - S.H * 0.42 - S.y) / (S.H * 0.25))) : 0;
@@ -177,8 +179,8 @@
         const gx = S.mx * 46, gy = S.my * 34 - p * 60;
         if (!small) for (const g of glows) g.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
         const drag = clamp(S.speed / 2600, -1, 1) * -26;
-        for (const q of propList) if (q.on) q.el.style.transform =
-          `translate3d(${(q.x + S.mx * -34 * q.z).toFixed(1)}px,${(q.y + (S.my * -24 + drag) * q.z - (small ? (S.y - q.from) * 0.35 * q.z : 0)).toFixed(1)}px,0)`;
+        for (const q of propList) if (q.on) put(q,
+          `translate3d(${(q.x + S.mx * -34 * q.z).toFixed(1)}px,${(q.y + (S.my * -24 + drag) * q.z - (small ? (S.y - q.from) * 0.35 * q.z : 0)).toFixed(1)}px,0)`);
       }
       return false;
     },
@@ -500,7 +502,11 @@
     if (y < 120 || y < turnY - 14) { header.classList.remove("is-tucked"); turnY = y; }
     else if (y > turnY + 14) { if (!document.activeElement?.closest(".site-header")) header.classList.add("is-tucked"); turnY = y; }
   }
+  let stirred = -1e9;
+  const put = (q, t) => { if (q.at !== t) q.el.style.transform = q.at = t; };
   function stir() { // someone is here: loops run, and pause again after a quiet while
+    if (performance.now() - stirred < 800) return;
+    stirred = performance.now();
     if (root.classList.contains("is-still")) root.classList.remove("is-still");
     clearTimeout(still);
     still = setTimeout(() => root.classList.add("is-still"), 22000);
@@ -509,7 +515,7 @@
   /* ---------- measuring ---------- */
   let measureTimer = 0;
   function measure() {
-    S.W = innerWidth; S.H = innerHeight;
+    S.W = innerWidth; S.H = innerHeight; nowY = scrollY;
     root.classList.remove("skips");
     layWall();
     for (const d of drivers) d.measure?.();
@@ -554,7 +560,7 @@
   if (toon) toon.start();
   watch(".reveal, .poster-tile");
   stir();
-  addEventListener("scroll", () => { stir(); kick(); }, { passive: true }); // positions are read in the frame, never here
+  addEventListener("scroll", () => { nowY = scrollY; stir(); kick(); }, { passive: true }); // read here, before anything in this frame has changed the page, so it costs nothing
   let lastW = innerWidth;
   addEventListener("resize", () => { // phones fire this when the address bar slides: only a real change counts
     if (innerWidth === lastW && S.W < 900 && Math.abs(innerHeight - S.H) < 140) return;

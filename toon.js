@@ -56,9 +56,30 @@
       }
     }
   }
-  function fill(path, color, warp) { ctx.beginPath(); add(path, warp); ctx.fillStyle = color; ctx.fill(); }
+  const rims = {}; // blue light from the left, orange from the right
+  let knees = null;
+  function rim(x0, x1) {
+    if (rims[x0]) return rims[x0];
+    const g = rims[x0] = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
+    return g;
+  }
+  // shapes drawn as they are get built once and reused
+  function fixed(path) {
+    if (path.ready) return path.ready;
+    const p = path.ready = new Path2D();
+    for (const q of path) q[0] === 0 ? p.moveTo(q[1], q[2]) : q[0] === 1 ? p.lineTo(q[1], q[2]) : q[0] === 2 ? p.bezierCurveTo(q[1], q[2], q[3], q[4], q[5], q[6]) : p.closePath();
+    return p;
+  }
+  function fill(path, color, warp) {
+    ctx.fillStyle = color;
+    if (!warp) { ctx.fill(fixed(path)); return; }
+    ctx.beginPath(); add(path, warp); ctx.fill();
+  }
   function line(path, color, width, warp) {
-    ctx.beginPath(); add(path, warp); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    if (!warp) { ctx.stroke(fixed(path)); return; }
+    ctx.beginPath(); add(path, warp); ctx.stroke();
   }
   function traced(layers, warp) { // rig.js paths: [x, y, then six numbers per curve]
     for (const [color, paths] of layers) {
@@ -74,6 +95,13 @@
       }
       ctx.fillStyle = color; ctx.fill("evenodd");
     }
+  }
+
+  function still(layer) { // a traced layer as it is
+    if (layer.ready) return layer.ready;
+    const p = layer.ready = new Path2D();
+    for (const q of layer[1]) { p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 6) p.bezierCurveTo(q[i], q[i + 1], q[i + 2], q[i + 3], q[i + 4], q[i + 5]); p.closePath(); }
+    return p;
   }
 
   // Mirror a path across the figure's centre line.
@@ -139,6 +167,7 @@
     cheer: [150, 760, 170, 500, "open", -84],
     dust: [338, 852, 578, 716, "flat", -32],
     palms: [318, 905, 446, 800, "flat", -62],
+    back: [78, 706, 174, 478, "thumb", -24, true],
   };
   const flip = (p, shape = p[4]) => [1024 - p[0], p[1], 1024 - p[2], p[3], shape, 180 - p[5], !p[6]];
   const R = {
@@ -148,7 +177,7 @@
     point: [707, 880, 819, 726, "point", -47],
     cross: [722, 900, 424, 852, "arm", -148],
     under: [714, 928, 470, 945, "tuck", 190, true],
-    back: [902, 776, 858, 626, "thumb", -168], // seen from behind: elbow out, thumb pointing at his name
+    back: [946, 706, 850, 478, "thumb", -156], // seen from behind: arms up, thumbs pointing at his name
   };
   function bones(S, p, out) {
     const [ex, ey, hx, hy, shape, dir, mir] = p;
@@ -162,8 +191,8 @@
     while (h < -180) h += 360;
     return { u, ul: Math.hypot(ex - S.x, ey - S.y), f: rel, fl: Math.hypot(hx - ex, hy - ey), h, shape, mir: !!mir };
   }
-  for (const k in L) L[k] = bones(SL, L[k], k !== "palm");
-  for (const k in R) R[k] = bones(SR, R[k], k === "palm" || k === "point");
+  for (const k in L) L[k] = bones(SL, L[k], k !== "palm" && k !== "back");
+  for (const k in R) R[k] = bones(SR, R[k], k === "palm" || k === "point" || k === "back");
 
   const MOUTH = { // half width, corner y, lip top, opening top, opening bottom, lip bottom, teeth, tongue, skew
     soft: [41, 385, 383, 393, 394, 408.5, 0, 0, 0],
@@ -175,7 +204,7 @@
   };
   const SCENES = {
     hero: { l: "rest", r: "rest", mouth: "soft" },
-    player: { view: "back", l: "rest", r: "back", mouth: "smirk", roll: 5, gx: -0.4, gy: 0.05, brow: 2, browR: 5, eye: 0.84, zoom: 1 },
+    player: { view: "back", l: "back", r: "back", zoom: 1 },
     playerSuit: { l: "thumb", r: "rest", mouth: "grin", roll: 3, brow: 3 }, // the suit has no name on its back, so he stays facing front
     experience: { l: "cross", r: "cross", mouth: "grin", brow: 2 },
     skills: { l: "chin", r: "under", mouth: "smirk", roll: -6, yaw: 0.45, gx: 0.75, gy: -0.75, brow: 3, browR: 5 },
@@ -216,12 +245,15 @@
       [980, { r: "dust", brushR: 1, yaw: -0.8, gx: -0.9, gy: 0.9, pitch: 0.4, roll: -5, mouth: "smirk", brow: 3 }],
       [620, { l: "palms", r: "palms", brushL: 0.8, brushR: 0.8, pitch: 0.5, gy: 0.8, gx: 0, mouth: "grin" }],
       [950, { l: "thumb", wink: 1, mouth: "grin", roll: 5, brow: 4, hopv: 240 }], [150, { mouth: "grin" }]],
-    showoff: [[200, { rf: -9, brow: 7 }], [200, { rf: 5 }], [200, { rf: -9, brow: 7 }], [200, { rf: 5 }], [500, { mouth: "grin", eye: 1 }], [120, {}]],
-    over: [[700, { yaw: 0.8, gx: 0.8, brow: 4 }], [700, { yaw: -0.5, gx: -0.7, mouth: "grin" }], [120, {}]],
+    // from behind: both thumbs jab at the name, then one after the other, a sway, a look to each side
+    thumbs: [[170, { lf: 13, rf: -13, hopv: 170 }], [190, { lf: -5, rf: 5 }], [170, { lf: 13, rf: -13, hopv: 170 }], [190, { lf: -5, rf: 5 }], [420, { lf: 7, rf: -7, roll: 3 }], [120, {}]],
+    turns: [[230, { lf: 14, roll: -4 }], [230, { rf: -14, roll: 4 }], [230, { lf: 14, roll: -4 }], [230, { rf: -14, roll: 4 }], [120, {}]],
+    sway: [[420, { lean: 0.32, roll: 5, lf: 5, rf: -5 }], [420, { lean: -0.32, roll: -5, lf: 5, rf: -5 }], [420, { lean: 0.32, roll: 5 }], [150, {}]],
+    sides: [[620, { yaw: 1, roll: 3 }], [620, { yaw: -1, roll: -3 }], [150, {}]],
     dazzle: [[520, { happy: 0.9, eye: 0.5, pitch: 0.4, roll: -4, mouth: "smirk" }], [250, { brow: 5, mouth: "grin" }]],
   };
   const IDLE = {
-    player: ["showoff", "wink", "over", "showoff"], hero: ["look", "glasses", "groove", "shrug", "wink", "hello"], experience: ["nod", "look", "wink", "laugh"],
+    player: ["thumbs", "sway", "turns", "sides", "thumbs"], hero: ["look", "glasses", "groove", "shrug", "wink", "hello"], experience: ["nod", "look", "wink", "laugh"],
     skills: ["ponder", "idea", "nod"], work: ["offer", "nod", "wink"], posters: ["jab", "nod", "laugh"],
     highlights: ["wink", "double", "pump"], education: ["pat", "bow", "nod"], contact: ["hello", "both", "laugh"],
   };
@@ -275,7 +307,7 @@
     if (!nextR) handR = r;
     to.roll = s.roll || 0; to.pitch = s.pitch || 0; to.shrug = s.shrug || 0; to.dip = s.dip || 0;
     to.brow = s.brow || 0; to.browR = s.browR || 0; to.eye = s.eye || 1; to.happy = s.happy || 0; to.wink = s.wink || 0;
-    to.wave = s.wave || 0; to.brushL = s.brushL || 0; to.brushR = s.brushR || 0; to.shake = s.shake || 0; to.cap = s.cap || 0; to.zoom = s.zoom ? (small() ? 1.27 : 1.07) : 1; to.spark = s.spark || 0; to.squash = s.squash || 0;
+    to.wave = s.wave || 0; to.brushL = s.brushL || 0; to.brushR = s.brushR || 0; to.shake = s.shake || 0; to.cap = s.cap || 0; to.zoom = s.zoom ? (small() ? 1.15 : 1.07) : 1; to.spark = s.spark || 0; to.squash = s.squash || 0;
     const m = MOUTH[s.mouth || "soft"];
     for (let i = 0; i < 9; i++) to["m" + i] = m[i];
     if (s.hopv && !calm() && over && !over.hopped) { vel.hop += s.hopv; over.hopped = true; }
@@ -328,14 +360,7 @@
 
   /* ---------- drawing ---------- */
   let br = 0, T = 0;
-  /* Seen from behind he stands at three quarters, not square: his far (left) shoulder is shorter,
-     and the near one comes round with his head. The neck is round, so it keeps its width. */
-  const aside = (x, y) => {
-    const d = x - 512, t = smooth((Math.abs(d) - 60) / 110) * (1 - 0.4 * clamp((y - 700) / 500));
-    return 512 + d * (1 - (d < 0 ? 0.2 : 0.05) * t);
-  };
   const body = (x, y) => { // bend from the hips, breathe in the chest
-    if (view === "back") x = aside(x, y);
     const w = clamp((1240 - y) / 640, 0, 1.2), k = w * w * (3 - 2 * Math.min(1, w));
     const chest = clamp(1 - Math.abs(y - 760) / 260);
     wx = x + v.lean * k * 62 + (x - 512) * br * 0.011 * chest;
@@ -439,8 +464,11 @@
       if (worn === "kit") { ctx.beginPath(); disc(-2, 0, 28.5); ctx.fill(); } else ctx.fillRect(-22, -30, 30, 60); // a bare wrist can bend
     }
     const bend = j.lag * RAD * (j.hand.mir ? -1 : 1);
-    traced(RIG.hands[j.hand.shape], (x, y) => { // fingers trail behind the wrist
-      const d = Math.max(0, x - 30) / 170, a = bend * d;
+    if (Math.abs(bend) < 1e-4) {
+      for (const layer of RIG.hands[j.hand.shape]) { ctx.fillStyle = layer[0]; ctx.fill(still(layer), "evenodd"); }
+    } else traced(RIG.hands[j.hand.shape], (x, y) => { // fingers trail behind the wrist
+      if (x <= 30) { wx = x; wy = y; return; }
+      const d = (x - 30) / 170, a = bend * d;
       const ca = Math.cos(a), sa = Math.sin(a);
       wx = x * ca - y * sa; wy = x * sa + y * ca;
     });
@@ -460,8 +488,7 @@
 
   function drawBody() {
     if (visibleTo > 1200) {
-      const g = ctx.createLinearGradient(330, 0, 700, 0);
-      g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
+      const g = rim(330, 700);
       fill(A.legs, g); fill(A.legsIn, NAVY); fill(A.crotch, DARK);
       line(A.creases, FOLD, 2.5);
     }
@@ -478,8 +505,7 @@
     fill(A.collar, "#fbfbfb", body);
     fill(A.shirtShade.slice(14), "#bfbfc2", body);
     fill(A.knot, "#fd8301", body); fill(A.knotD, "#d86101", body);
-    const g = ctx.createLinearGradient(262, 0, 762, 0);
-    g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
+    const g = rim(262, 762);
     fill(A.jacket, g, body);
     fill(A.jacket, NAVY, inner);
     fill(A.hem, DARK, body);
@@ -518,16 +544,28 @@
   };
   Object.assign(J, { // seen from behind
     backShape: parse("M441 490 C 432 506 420 518 407 525 L299 575 C 288 588 284 610 285 640 L312 756 C 326 806 334 856 336 906 C 338 990 328 1090 320 1184 C 380 1210 450 1220 512 1220 C 574 1220 644 1210 704 1184 C 696 1090 686 990 688 906 C 690 856 698 806 712 756 L739 640 C 740 610 736 588 725 575 L617 525 C 604 518 592 506 583 490 C 560 512 464 512 441 490Z"),
-    backNeck: parse("M438 360 C 437 392 438 424 441 450 C 444 468 445 480 441 492 C 470 512 556 512 584 492 C 578 476 574 462 574 440 L574 340Z"), // starts under the hair
-    backCollar: parse("M447 479 C 440 485 434 494 430 506 C 452 523 540 529 594 504 C 590 494 584 485 577 479 C 548 470 476 470 447 479Z"),
-    backCollarEdge: parse("M430 506 C 452 523 540 529 594 504"),
-    backFolds: parse("M330 772 C 348 812 376 832 408 838 C 376 846 344 830 332 802Z M706 752 C 676 806 626 846 556 872 C 632 862 690 826 708 784Z M340 930 C 392 968 452 978 520 966 C 460 996 380 990 340 958Z M690 960 C 640 1024 570 1052 490 1056 C 580 1076 656 1046 692 992Z"),
-    nape: parse("M336 196 C 326 248 328 288 344 314 C 356 332 370 341 383 354 C 392 364 397 374 405 387 C 405 379 407 373 410 368 C 416 381 423 393 434 405 C 434 397 435 391 437 386 C 445 399 454 409 470 418 L 500 414 L470 300 L440 210Z"),
-    napeLocks: parse("M350 238 C 352 280 366 312 390 338 M376 250 C 380 294 396 326 422 356 M410 290 C 416 322 432 350 456 380"),
-    farEdge: parse("M296 584 C 289 598 287 616 288 640 L313 748"),
-    nearNeck: parse("M452 436 C 462 456 468 470 470 484"), // the tendon that stands out when a head turns
-    napeRim: parse("M331 214 C 323 256 326 294 342 319 C 352 334 365 344 379 354 C 368 342 358 330 351 316 C 336 290 333 252 340 214Z"),
+    backNeck: parse("M438 360 C 441 412 446 442 445 464 C 443 484 437 496 426 508 C 466 525 558 525 598 508 C 587 496 581 484 579 464 C 578 442 583 412 586 360Z"),
+    backCollar: parse("M433 494 C 466 511 558 511 591 494 L598 507 C 558 528 466 528 426 507Z"),
+    backCollarEdge: parse("M426 507 C 466 528 558 528 598 507"),
+    neckShade: parse("M588 360 C 583 412 578 442 579 464 C 581 484 587 496 598 508 L 584 513 C 572 498 566 480 565 456 C 564 424 570 392 574 360Z"),
+    neckSoft: parse("M488 430 C 487 458 484 480 473 504 C 491 486 498 460 488 430Z M536 430 C 537 458 540 480 551 504 C 533 486 526 460 536 430Z"),
+    neckLight: parse("M446 424 C 449 446 449 464 446 480"),
+    skull: parse("M392 322 C 398 356 410 380 428 398 C 440 410 445 422 447 440 L577 440 C 579 422 584 410 596 398 C 614 380 626 356 632 322Z"),
+    ear: parse("M408 300 C 392 280 368 284 364 308 C 362 332 374 354 388 368 C 396 375 406 374 411 366Z"),
+    earBack: parse("M398 304 C 388 316 388 342 402 360 C 392 334 394 318 404 308Z"),
+    hairBack: parse("M344 214 C 352 130 420 80 512 79 C 604 80 672 130 680 214 C 685 250 676 282 654 304 C 640 318 630 332 623 350 C 614 370 602 388 590 402 C 588 410 586 416 582 424 C 577 416 573 411 568 407 C 564 418 560 426 553 435 C 549 424 545 417 540 411 C 534 424 528 433 519 442 C 514 430 511 421 508 412 C 501 424 494 431 485 438 C 483 427 481 418 478 410 C 471 419 465 425 456 430 C 455 421 454 414 452 407 C 446 412 442 415 436 418 C 434 402 424 384 412 366 C 402 340 390 320 372 306 C 348 284 339 250 344 214Z"),
+    backFolds: parse("M322 742 C 356 770 392 782 430 776 C 396 796 350 790 324 764Z M702 742 C 668 770 632 782 594 776 C 628 796 674 790 700 764Z M340 930 C 392 968 452 978 520 966 C 460 996 380 990 340 958Z M684 1000 C 640 1040 590 1052 530 1044 C 590 1070 652 1060 686 1026Z"),
   });
+  J.earR = mirror(J.ear); J.earBackR = mirror(J.earBack);
+  // locks run from the crown down to the nape: start, bend, tip, width
+  const locks = (list) => list.map(([x, y, a, b, X, Y, w]) => {
+    const l = Math.hypot(X - x, Y - y), nx = (y - Y) / l * w, ny = (X - x) / l * w;
+    return parse(`M${x} ${y} Q${(a + nx).toFixed(1)} ${(b + ny).toFixed(1)} ${X} ${Y} Q${(a - nx).toFixed(1)} ${(b - ny).toFixed(1)} ${x} ${y}Z`);
+  }).flat();
+  J.locks = locks([[530, 140, 440, 112, 364, 232, 15], [500, 150, 418, 172, 384, 292, 17], [512, 164, 430, 222, 430, 354, 16], [488, 206, 452, 290, 470, 398, 17], [524, 176, 480, 280, 506, 412, 15],
+    [540, 138, 634, 118, 664, 234, 15], [566, 152, 624, 178, 642, 288, 16], [548, 160, 606, 226, 596, 350, 16], [566, 218, 588, 300, 558, 402, 16], [536, 178, 556, 270, 532, 408, 12],
+    [446, 186, 392, 230, 376, 286, 9], [420, 262, 402, 310, 420, 366, 9], [612, 206, 654, 240, 646, 292, 9], [620, 280, 620, 322, 600, 372, 8], [522, 132, 500, 98, 440, 100, 10], [540, 130, 574, 98, 622, 114, 9]]);
+  J.shine = locks([[470, 176, 414, 220, 404, 300, 5], [500, 200, 462, 268, 452, 350, 5], [584, 184, 622, 226, 622, 296, 5], [552, 212, 576, 280, 576, 352, 5], [530, 214, 520, 290, 520, 370, 4]]);
   J.shoulderR = mirror(J.shoulderL); J.seamR = mirror(J.seamL);
   const BODY = { x: 272, y: 470, w: 480, h: 764 }, ARM = { w: 204, h: 128 };
   const tint = (t) => { // print colours: blue, violet, magenta
@@ -598,7 +636,7 @@
   // the slash runs from his left armpit down to the middle
   const SLASH = { x1: 722, y1: 780, x2: 505, y2: 992 }, slashY = (x) => SLASH.y1 + (x - SLASH.x1) * (SLASH.y2 - SLASH.y1) / (SLASH.x2 - SLASH.x1);
   function makeKit() {
-    if (tex && texK >= k * 0.99) return;
+    if (tex && texK >= k * 0.99) return tex;
     texK = k;
     const panel = (back) => sheet(BODY.w, BODY.h, k, (g) => {
       g.translate(-BODY.x, -BODY.y);
@@ -611,7 +649,7 @@
       glow(g, 510, 649, 860, 1234, f3); dots(g, 510, 649, 830, 1234, 1, (x, y) => (back ? smooth((y - 900 + (x - 510) * 0.5) / 90) : y > slashY(x) + 24 ? 1 : 0));
       glow(g, 300, 384, 1040, 1234, f4); dots(g, 300, 384, 1030, 1234, 1, (x, y) => f4(y));
       if (back) {
-        flag(g, 546, 562, 42); jerseyName(g, 526, 646, NAME, 262); number24(g, 522, 778, 226, "#171d4b"); // a little toward the near side, as the turn carries them away
+        flag(g, 512, 566, 42); jerseyName(g, 512, 646, NAME, 262); number24(g, 508, 778, 226, "#171d4b");
       } else {
         // white slash, cooling to blue as it fades into the cloth
         const l = g.createLinearGradient(SLASH.x1, SLASH.y1, SLASH.x2, SLASH.y2);
@@ -627,17 +665,6 @@
       const edge = g.createLinearGradient(300, 0, 724, 0); // the body turns away at the sides
       edge.addColorStop(0, "rgba(6,8,28,0.5)"); edge.addColorStop(0.16, "rgba(6,8,28,0)"); edge.addColorStop(0.84, "rgba(6,8,28,0)"); edge.addColorStop(1, "rgba(6,8,28,0.5)");
       g.fillStyle = edge; g.fillRect(BODY.x, 760, BODY.w, 500);
-    });
-    const wrap = (flat) => sheet(BODY.w, BODY.h, k, (g) => { // column by column round an oval, turned by TURN
-      const R = 201, TURN = 18 * RAD, a = 213, x0 = -240 * 0.8, x1 = 240 * 0.95, r = flat.width / BODY.w, step = 2;
-      const from = (c) => { const t = TURN + Math.asin(clamp((lerp(x0, x1, c / BODY.w) - 12) / R, -1, 1)); return clamp(240 + a * (t > Math.PI / 2 ? 2 - Math.sin(t) : Math.sin(t)), 0, BODY.w - 1); };
-      for (let c = 0; c < BODY.w; c += step) {
-        const s0 = from(c), s1 = Math.max(s0 + 0.6, from(c + step));
-        g.drawImage(flat, s0 * r, 0, Math.min((s1 - s0) * r, flat.width - s0 * r), flat.height, c, 0, step + 0.6, BODY.h);
-      }
-      const side = g.createLinearGradient(0, 0, BODY.w, 0); // both sides fall into shade, the near one slowly
-      side.addColorStop(0.03, "rgba(6,8,28,0.6)"); side.addColorStop(0.16, "rgba(6,8,28,0)"); side.addColorStop(0.66, "rgba(6,8,28,0)"); side.addColorStop(0.95, "rgba(6,8,28,0.55)");
-      g.fillStyle = side; g.fillRect(0, 0, BODY.w, BODY.h);
     });
     const arm = (out) => sheet(ARM.w, ARM.h, k, (g) => { // along the arm: shoulder at the left, cuff at the right
       g.translate(0, ARM.h / 2);
@@ -655,8 +682,11 @@
       g.fillStyle = "rgba(196,210,255,0.55)"; g.fillRect(160.6, -64, 1.6, 128);
       g.save(); g.translate(181, 0); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#eef2ff"; g.font = "700 8.6px Montserrat, sans-serif"; g.fillText("PARAGON.U TABLE TENNIS CLUB", 0, 0); g.restore();
     });
-    const shorts = sheet(370, 150, k, (g) => { g.translate(-330, -1280); clubLogo(g, 392, 1366, 84); number24(g, 630, 1330, 74); boltLogo(g, 634, 1388, 34, "#f3f5fb"); });
-    tex = { front: panel(false), back: wrap(panel(true)), armL: arm(1), armR: arm(-1), shorts };
+    const shorts = () => sheet(370, 150, k, (g) => { g.translate(-330, -1280); clubLogo(g, 392, 1366, 84); number24(g, 630, 1330, 74); boltLogo(g, 634, 1388, 34, "#f3f5fb"); });
+    const make = { front: () => panel(false), back: () => panel(true), armL: () => arm(1), armR: () => arm(-1), shorts }, done = {};
+    tex = { names: Object.keys(make), has: (name) => name in done };
+    for (const name in make) Object.defineProperty(tex, name, { get: () => done[name] || (done[name] = make[name]()) });
+    return tex;
   }
   document.fonts?.load?.("700 20px Montserrat").then(() => { tex = null; if (worn === "kit") wake(); });
 
@@ -673,26 +703,24 @@
   function kitBody() {
     makeKit();
     if (visibleTo > 1140) {
-      const g = ctx.createLinearGradient(330, 0, 700, 0);
-      g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
-      const hips = (x, y) => { wx = view === "back" ? aside(x, y) : x; wy = y; };
-      if (visibleTo > 1400) fill(J.legs, SKIN, hips);
-      fill(J.shorts, g, hips); fill(J.shorts, "#161c46", (x, y) => { hips(512 + (x - 512) * 0.965, y - 3); });
-      line(J.shortsHem, "rgba(196,210,255,0.4)", 1.6, hips);
+      const g = rim(330, 700);
+      if (visibleTo > 1400) fill(J.legs, SKIN);
+      fill(J.shorts, g); fill(J.shorts, "#161c46", (x, y) => { wx = 512 + (x - 512) * 0.965; wy = y - 3; });
+      line(J.shortsHem, "rgba(196,210,255,0.4)", 1.6);
       if (visibleTo > 1290 && view === "front") ctx.drawImage(tex.shorts, 330, 1280, 370, 150);
     }
-    const g = ctx.createLinearGradient(262, 0, 762, 0);
-    g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
+    const g = rim(262, 762);
     if (view === "back") {
       fill(J.backShape, g, body);
       ctx.save(); ctx.beginPath(); add(J.backShape, inner); ctx.clip(); lay(tex.back, 470, 1234); fill(J.backFolds, "rgba(5,7,26,0.3)", inner); ctx.restore();
       ctx.setLineDash([7, 5]); line(J.hem, "rgba(196,210,255,0.4)", 1.6, inner); ctx.setLineDash([]);
-      fill(J.backNeck, SKIN, body); ctx.lineCap = "round"; line(J.nearNeck, "#f0a274", 4, body);
+      fill(J.backNeck, SKIN, body);
+      ctx.save(); headSpace(); ctx.translate(0, 10); fill(J.skull, SKIN); ctx.restore();
       ctx.save(); ctx.beginPath(); add(J.backNeck, body); ctx.clip();
-      ctx.save(); headSpace(); ctx.translate(OVER.x - 7, OVER.y + 15 + v.pitch * 4); fill(A.face, SHADE, faceTurn); ctx.translate(5, -4); fill(J.nape, SHADE, hairWarp); ctx.restore(); // shadow of the jaw and the hair
+      fill(J.neckSoft, "#f4ae80", body); fill(J.neckShade, SHADE, body);
+      ctx.save(); headSpace(); ctx.translate(3, 24); fill(J.hairBack, SHADE, hairWarp); ctx.restore(); // shadow of his hair
+      ctx.lineCap = "round"; line(J.neckLight, "#ffe0bf", 3.5, body);
       ctx.restore(); collar();
-      ctx.save(); ctx.beginPath(); add(J.backShape, inner); add(J.backCollar, body); ctx.clip(); // and on the shirt, where the chin comes over the shoulder
-      headSpace(); ctx.translate(OVER.x - 4, OVER.y + 13); fill(A.face, "rgba(5,7,26,0.42)", faceTurn); ctx.restore();
       return;
     }
     fill(J.shape, g, body);
@@ -711,8 +739,7 @@
   }
   function shoulder(left) { // the panel runs over the inside of the shoulder
     ctx.save(); ctx.beginPath(); add(left ? J.shoulderL : J.shoulderR, inner); ctx.clip(); lay(view === "back" ? tex.back : tex.front, 518, 760); ctx.restore();
-    if (left && view === "back") { ctx.lineCap = "round"; line(J.farEdge, "#0e1233", 7, body); } // where the far sleeve goes behind him: a shadow, not edge light
-    else line(left ? J.seamL : J.seamR, "rgba(8,11,36,0.8)", 2.6, inner);
+    line(left ? J.seamL : J.seamR, "rgba(8,11,36,0.8)", 2.6, inner);
   }
   function kitArm(j) {
     makeKit();
@@ -745,7 +772,7 @@
     ctx.fillStyle = "#1a2256"; ctx.fillRect(-60, -64, 62, 128); ctx.scale(len / 190, 1); ctx.drawImage(j.left ? tex.armL : tex.armR, 0, -64, ARM.w, ARM.h);
     ctx.restore();
     shoulder(j.left);
-    if (view === "front") collar(); // from behind, his chin is in front of it
+    collar();
     if (folded) skin(fore);
     if (folded) { // crease inside the elbow
       const a = Math.atan2(su - Math.sin(f), cu - Math.cos(f)) + Math.PI;
@@ -836,6 +863,38 @@
     ctx.beginPath(); ctx.moveTo(cx - 17, gy - 1); ctx.lineTo(cx - 8, gy + 1); ctx.moveTo(cx + 8, gy + 1); ctx.lineTo(cx + 17, gy - 1); ctx.stroke();
   }
 
+  /* The hair has about two thousand points, so this is the busiest code here. hairWarp below says how a
+     point moves; strands() works out the parts that never change once per point, and a frame only adds up. */
+  const N = 11; // x, y, yaw, swing, sway cos/sin, gust cos/sin, spread, pitch, lift
+  function strands(paths) {
+    if (paths.ready) return paths.ready;
+    return paths.ready = paths.map((p) => {
+      const o = new Float64Array(p.length / 2 * N);
+      for (let i = 0, j = 0; i < p.length; i += 2, j += N) {
+        const x = p[i], y = p[i + 1], t = clamp((y - 88) / 185), k = t * Math.sqrt(t), out = Math.abs(x - 512) / 180, a = y * 0.021 + (x > 512 ? 1.4 : 0), b = x * 0.03 + y * 0.02;
+        o[j] = x; o[j + 1] = y; o[j + 2] = 4 + 5 * t; o[j + 3] = k; o[j + 4] = k * Math.cos(a); o[j + 5] = k * Math.sin(a); o[j + 6] = k * Math.cos(b); o[j + 7] = k * Math.sin(b);
+        o[j + 8] = (x - 512) * 0.035 * k; o[j + 9] = 6 * t; o[j + 10] = k * out;
+      }
+      return o;
+    });
+  }
+  function hairPath(paths) { // a Path2D of these traced paths as the hair stands right now
+    const yaw = v.yaw, swing = v.hairX * 9, s1 = alive * 1.7 * Math.sin(T * 1.9), c1 = alive * 1.7 * Math.cos(T * 1.9), pitch = v.pitch, l1 = v.hairY * 3.5, gale = Math.abs(wind), l2 = v.hairY * 7 - gale * 9;
+    const s2 = wind * 3.4 * Math.sin(T * 13), c2 = wind * 3.4 * Math.cos(T * 13), out = new Path2D();
+    for (const o of strands(paths)) {
+      let ax = 0, ay = 0, bx = 0, by = 0;
+      for (let j = 0, n = 0; j < o.length; j += N, n++) {
+        const x = o[j] + yaw * o[j + 2] + swing * o[j + 3] + s1 * o[j + 4] + c1 * o[j + 5] + (wind ? s2 * o[j + 6] + c2 * o[j + 7] + gale * o[j + 8] : 0);
+        const y = o[j + 1] + pitch * o[j + 9] + l1 * o[j + 3] + l2 * o[j + 10];
+        if (!n) out.moveTo(x, y);
+        else if (n % 3 === 1) { ax = x; ay = y; } else if (n % 3 === 2) { bx = x; by = y; } else out.bezierCurveTo(ax, ay, bx, by, x, y);
+      }
+      out.closePath();
+    }
+    return out;
+  }
+  function hair(from = 0) { for (let i = from; i < RIG.hair.length; i++) { ctx.fillStyle = RIG.hair[i][0]; ctx.fill(i ? hairPath(RIG.hair[i][1]) : crown, "evenodd"); } }
+  let crown = null; // the main shape, used for the fringe's shadow and for the hair itself
   const hairWarp = (x, y) => { // roots stay, tips swing; the outer locks breathe on their own
     const t = clamp((y - 88) / 185), k = t * Math.sqrt(t), out = Math.abs(x - 512) / 180;
     const sway = alive * Math.sin(T * 1.9 + y * 0.021 + (x > 512 ? 1.4 : 0)) * 1.7;
@@ -843,38 +902,16 @@
     wx = x + v.yaw * (4 + 5 * t) + (v.hairX * 9 + sway + gust) * k + (x - 512) * Math.abs(wind) * 0.035 * k;
     wy = y + v.pitch * 6 * t + v.hairY * 7 * k * (0.5 + out) - Math.abs(wind) * 9 * k * out;
   };
-  /* the head looking back over his shoulder: the same face, slid round the skull, and lower, so the chin meets the shoulder */
-  const OVER = { x: 4, y: 36 };
-  const around = (x) => { const u = (x - 512) / 190; return x + 46 * (u < 0 ? Math.max(0, 1 - u * u) : Math.pow(Math.max(0, 1 - u), 2)); };
-  const hairTurn = (x, y) => { hairWarp(x, y); wx = around(wx); };
-  const faceTurn = (x, y) => { jaw(x, y); wx += 10 + 15 * smooth((y - 250) / 200); };
-  function slide(cx, dx, sx, draw) { ctx.save(); ctx.translate(cx + dx, 0); ctx.scale(sx, 1); ctx.translate(-cx, 0); draw(); ctx.restore(); }
-  function drawHeadBack() {
-    const since = now - blinkAt, bl = since < 130 * blinks + 40 ? Math.sin(clamp((since % 150) / 140) * Math.PI) : 0;
-    const lids = v.eye * (1 - v.happy * 0.96) * (1 - bl), lift = v.brow * 1.1;
+  function drawHeadBack() { // straight from behind; when he turns his head, everything on it slides the other way
     ctx.save();
-    headSpace(); ctx.translate(OVER.x, OVER.y);
-    fill(J.nape, "#1f1d2d", hairWarp); fill(J.napeRim, "#1c7dfb", hairWarp);
-    traced([RIG.hair[0]], hairWarp); // the back of the head
-    ctx.lineCap = "round"; line(J.napeLocks, "#14131f", 7, hairWarp);
-    fill(A.face, SKIN, faceTurn);
-    ctx.save(); ctx.beginPath(); add(A.face, faceTurn); ctx.clip(); ctx.translate(2.5, 5); traced([[SHADE, RIG.hair[0][1]]], hairTurn); ctx.restore();
-    ctx.save(); ctx.translate(24 - v.yaw * 5, 2); fill(A.ear, SKIN); fill(A.earIn, "#e9865b"); ctx.restore();
-    part(0.6, () => {
-      slide(450, 33, 0.98, () => { ctx.translate(0, -lift); fill(A.brow, "#191826"); });
-      slide(576, 18, 0.78, () => { ctx.translate(0, -lift - v.browR * 1.1); fill(A.browR, "#191826"); });
-      slide(461, 33, 0.97, () => eye(461, lids, false));
-      slide(565, 21, 0.8, () => eye(565, lids * (1 - v.wink), true));
+    headSpace(); ctx.translate(0, 10);
+    const side = (dx, draw) => { ctx.save(); ctx.translate(-v.yaw * dx, v.pitch * dx * 0.5); draw(); ctx.restore(); };
+    side(6, () => {
+      for (const [ear, back] of [[J.ear, J.earBack], [J.earR, J.earBackR]]) { fill(ear, SKIN); fill(back, SHADE); }
     });
-    part(0.8, () => slide(513, 40, 0.88, () => { ctx.lineCap = "round"; line(A.noseWing, "#ee9468", 2.2); fill(A.noseShade, SHADE); line(A.nostril, "#33201f", 2.3); }));
-    part(0.7, () => slide(514, 33, 0.88, mouth));
-    traced(RIG.hair, hairTurn);
-    part(0.68, () => {
-      const lens = (path, cx, dx, sx) => { slide(cx, dx, sx, () => { ctx.save(); ctx.translate(2, 3.4); line(path, "rgba(226,122,80,0.55)", 2.6); ctx.restore(); line(path, INK, 3.2); }); };
-      lens(A.lens, 458, 33, 0.97); lens(A.lensR, 568, 20, 0.78);
-      ctx.strokeStyle = INK; ctx.lineWidth = 3.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(530, 298); ctx.quadraticCurveTo(543, 288, 556, 298); ctx.stroke();
-      ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(452, 298); ctx.lineTo(424, 292); ctx.stroke();
-    });
+    fill(J.hairBack, "#262436", hairWarp); ctx.fill(hairPath(RIG.hair[0][1]), "evenodd");
+    side(11, () => { fill(J.shine, "#3a3753", hairWarp); fill(J.locks, "#14131f", hairWarp); });
+    hair(2); // the same edge light as from the front
     ctx.restore();
   }
   let capImg = null;
@@ -886,7 +923,7 @@
     fill(A.face, SKIN, jaw);
     ctx.save(); // the fringe shades the forehead
     ctx.beginPath(); add(A.face, jaw); ctx.clip(); ctx.translate(2.5, 5);
-    traced([[SHADE, RIG.hair[0][1]]], hairWarp);
+    crown = hairPath(RIG.hair[0][1]); ctx.fillStyle = SHADE; ctx.fill(crown, "evenodd");
     ctx.restore();
     part(0.72, () => {
       const lift = v.brow * 1.1;
@@ -902,7 +939,7 @@
       line(A.noseWing, "#ee9468", 2.2); fill(A.noseShade, SHADE); line(A.nostril, "#33201f", 2.3);
     });
     part(0.8, mouth);
-    traced(RIG.hair, hairWarp);
+    hair();
     part(0.86, () => {
       ctx.save(); ctx.translate(2, 3.4); line(A.lens, "rgba(226,122,80,0.55)", 2.6); line(A.lensR, "rgba(226,122,80,0.55)", 2.6); ctx.restore();
       // a glint slides across the lenses as he turns
@@ -958,7 +995,7 @@
   function change(name) {
     if (fx && fx.to && !fx.swapped) return false;
     if (name === wear) return false;
-    if (name === "kit") makeKit();
+    if (name === "kit") { const t = makeKit(); for (const part of ["front", "armL", "armR", "shorts"]) t[part]; } // paint what is still missing now, not in the middle of the cloud
     if (calm() || !started) { wear = name; fx = null; specks = []; dust = []; settleSide(); aim(); draw(); return true; }
     fx = { to: name, t: 0, swapped: false, popped: false, ...cloud(false) };
     dust = []; specks = [];
@@ -1091,7 +1128,7 @@
     }
     if (fx && fx.t < CLEAR) return;
     const left = fx ? fx.bubbles.map((b) => ({ ...b, at: b.at - fx.t })) : []; // bubbles still in the air stay there
-    makeKit();
+    makeKit()[sideOf(next)];
     fx = { to: null, t: 0, swapped: false, popped: false, ...cloud(true) };
     fx.bubbles.push(...left);
     touchedAt = performance.now(); wake(1200);
@@ -1114,23 +1151,20 @@
     br = alive * Math.sin(T * 1.75);
     const l = solve("L"), r = solve("R");
     const kitted = worn === "kit", sleeve = kitted ? kitArm : drawSleeve;
-    const behind = view === "back"; // turned away: the far arm is behind him
-    if (behind) { sleeve(l); drawHand(l); }
     if (kitted) kitBody(); else drawBody();
-    if (behind) { shoulder(true); drawHeadBack(); } else drawHead();
+    if (view === "back") drawHeadBack(); else drawHead();
     // arms last; when crossed, his left hand rests on top of the other sleeve
     const top = r.hand.shape === "arm";
     sleeve(r);
     if (!top) drawHand(r);
     // hand first would hide under the cuff's own sleeve, so: sleeve, then hand and cuff
-    if (!behind) { sleeve(l); drawHand(l); }
+    sleeve(l); drawHand(l);
     if (top) drawHand(r);
     if (fx || dust.length || specks.length) drawFx();
     if (visibleTo > 1290) { // no hard edge at the knees
       ctx.setTransform(k, 0, 0, k, -BOX.x * k, -BOX.y * k);
-      const g = ctx.createLinearGradient(0, 1290, 0, 1500);
-      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000");
-      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = g; ctx.fillRect(BOX.x, 1290, BOX.w, 320); ctx.globalCompositeOperation = "source-over";
+      if (!knees) { knees = ctx.createLinearGradient(0, 1290, 0, 1500); knees.addColorStop(0, "rgba(0,0,0,0)"); knees.addColorStop(1, "#000"); }
+      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = knees; ctx.fillRect(BOX.x, 1290, BOX.w, 320); ctx.globalCompositeOperation = "source-over";
     }
     if (ghost) drawGhost();
   }
@@ -1139,8 +1173,11 @@
   let raf = 0, lastTs = 0, lastDraw = 0, awakeUntil = 0, cost = 0, scrolledAt = -1e9, holdTimer = 0;
   function wake(ms = 900) {
     awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+    if (nap) { clearTimeout(nap); nap = 0; raf = requestAnimationFrame(frame); }
     if (!raf && started) { lastTs = 0; raf = requestAnimationFrame(frame); }
   }
+  let nap = 0;
+  function rest(ms) { nap = setTimeout(() => { nap = 0; raf = requestAnimationFrame(frame); }, ms); }
   function frame(ts) {
     raf = 0;
     now = performance.now();
@@ -1174,7 +1211,9 @@
     draw();
     cost = cost * 0.9 + (performance.now() - now) * 0.1;
     if (energy > 0.05 || v.wave > 0.02) awakeUntil = Math.max(awakeUntil, now + 120);
-    if (busy || energy > 0.004 || alive > 0 || wind || now - blinkAt < 500) raf = requestAnimationFrame(frame);
+    if (busy || energy > 0.004 || alive > 0 || wind || now - blinkAt < 500) {
+      if (busy && !hidden && !moving && !(phone && slow)) raf = requestAnimationFrame(frame); else rest(18); // the next drawing is two frames away
+    }
   }
 
   /* ---------- camera: the canvas itself moves on the compositor, no redraw ---------- */
@@ -1188,10 +1227,12 @@
     const fy = 541 + 13 * smooth(progress) + 118 * (1 - smooth((aspect - 0.55) / 0.45));
     const q = zoomed = v.zoom; // a scene can step closer, about the middle of his chest
     const x = W / 2 + s * q * (430 + 0.74 * BOX.x - 800) + camX, y = H / 2 + s * (158 + 0.74 * 520 - fy) + s * q * 0.74 * (BOX.y - 520) + camY;
-    canvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(z / zBase * q).toFixed(4)})`;
+    const at = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(z / zBase * q).toFixed(4)})`;
+    if (at !== placed) canvas.style.transform = placed = at;
     head.x = x + s * q * 0.74 * (512 - BOX.x); head.y = y + s * q * 0.74 * (300 - BOX.y); head.r = s * q * 0.74 * 200;
     return y;
   }
+  let placed = "";
   const head = { x: 0, y: 0, r: 1 };
   function resize() {
     const w = innerWidth, h = stage ? stage.offsetHeight : innerHeight;
@@ -1278,8 +1319,13 @@
     });
     planIdle(); planBlink(); wake();
     // paint the jersey's print while nothing is happening, so the first turn doesn't stutter
-    const early = () => { if (!tex) makeKit(); };
-    addEventListener("load", () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(early, { timeout: 4000 }) : early()), 1800), { once: true });
+    const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 5000 }) : (fn) => setTimeout(fn, 120);
+    const early = () => { // one piece at a time, and never during a scroll
+      if (performance.now() - scrolledAt < 400) { setTimeout(early, 500); return; }
+      const t = makeKit(), next = t.names.find((name) => !t.has(name));
+      if (next) { t[next]; setTimeout(idle, 60, early); }
+    };
+    addEventListener("load", () => setTimeout(idle, 1800, early), { once: true });
     if (section === "hero") setTimeout(() => section === "hero" && act("hello"), 700);
     listeners.forEach((fn) => fn(section));
   }
@@ -1295,8 +1341,8 @@
       clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); fx = null; section = id; over = name || null; settleSide(); aim();
       for (const key of KEYS) { v[key] = to[key]; vel[key] = 0; }
       const s = { ...base, ...(over || {}) }; handL = L[s.l]; handR = R[s.r]; nextL = nextR = null; v.popL = v.popR = 1;
-      cancelAnimationFrame(raf); raf = 0; draw();
+      cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; draw();
     },
-    _state: () => ({ section, over, fx: fx ? (fx.to ? "clothes" : "turn") : false, view, worn, fading: !!ghost, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
+    _state: () => ({ section, over, fx: fx ? (fx.to ? "clothes" : "turn") : false, view, worn, fading: !!ghost, dust: dust.length + specks.length, busy: !!(raf || nap), alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
   };
 })();
