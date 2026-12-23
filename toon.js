@@ -176,6 +176,7 @@
   const SCENES = {
     hero: { l: "rest", r: "rest", mouth: "soft" },
     player: { view: "back", l: "rest", r: "back", mouth: "smirk", roll: 5, gx: -0.4, gy: 0.05, brow: 2, browR: 5, eye: 0.84, zoom: 1 },
+    playerSuit: { l: "thumb", r: "rest", mouth: "grin", roll: 3, brow: 3 }, // the suit has no name on its back, so he stays facing front
     experience: { l: "cross", r: "cross", mouth: "grin", brow: 2 },
     skills: { l: "chin", r: "under", mouth: "smirk", roll: -6, yaw: 0.45, gx: 0.75, gy: -0.75, brow: 3, browR: 5 },
     work: { l: "rest", r: "palm", mouth: "grin", roll: 2.5, yaw: 0.35, gx: 0.6, gy: 0.1, brow: 3 },
@@ -311,7 +312,7 @@
     // the longer nobody touches the page, the rarer the acts
     const quiet = clamp((performance.now() - touchedAt) / 60000);
     idleTimer = setTimeout(() => {
-      if (!document.hidden && !over && onScreen()) act(pick(IDLE[section]));
+      if (!document.hidden && !over && onScreen()) act(pick(base === SCENES.playerSuit ? IDLE.hero : IDLE[section]));
       else planIdle();
     }, lerp(2600, 9000, quiet) + Math.random() * lerp(2600, 9000, quiet));
   }
@@ -510,7 +511,7 @@
   };
   Object.assign(J, { // seen from behind
     backShape: parse("M441 490 C 432 506 420 518 407 525 L299 575 C 288 588 284 610 285 640 L312 756 C 326 806 334 856 336 906 C 338 990 328 1090 320 1184 C 380 1210 450 1220 512 1220 C 574 1220 644 1210 704 1184 C 696 1090 686 990 688 906 C 690 856 698 806 712 756 L739 640 C 740 610 736 588 725 575 L617 525 C 604 518 592 506 583 490 C 560 512 464 512 441 490Z"),
-    backNeck: parse("M449 380 L449 492 C 470 512 554 512 576 492 L576 380Z"),
+    backNeck: parse("M404 318 C 412 346 432 372 440 404 C 447 432 449 462 442 494 C 466 516 558 516 584 494 C 576 478 572 462 572 440 L572 318Z"), // from the hairline behind his ear down into the collar
     backCollar: parse("M449 476 C 440 482 434 492 431 505 C 456 532 484 541 512 541 C 540 541 568 532 593 505 C 590 492 584 482 576 476 C 560 502 464 502 449 476Z"),
     backCollarEdge: parse("M431 505 C 456 532 484 541 512 541 C 540 541 568 532 593 505"),
     backFolds: parse("M330 772 C 348 812 376 832 408 838 C 376 846 344 830 332 802Z M694 772 C 676 812 648 832 616 838 C 648 846 680 830 692 802Z M340 930 C 392 968 452 978 520 966 C 460 996 380 990 340 958Z M684 1000 C 640 1040 590 1052 530 1044 C 590 1070 652 1060 686 1026Z"),
@@ -664,7 +665,10 @@
       fill(J.backShape, g, body);
       ctx.save(); ctx.beginPath(); add(J.backShape, inner); ctx.clip(); lay(tex.back, 470, 1234); fill(J.backFolds, "rgba(5,7,26,0.3)", inner); ctx.restore();
       ctx.setLineDash([7, 5]); line(J.hem, "rgba(196,210,255,0.4)", 1.6, inner); ctx.setLineDash([]);
-      fill(J.backNeck, "#f1ab78", body); collar();
+      fill(J.backNeck, SKIN, body);
+      ctx.save(); ctx.beginPath(); add(J.backNeck, body); ctx.clip();
+      ctx.save(); headSpace(); ctx.translate(-8, 32 + v.pitch * 4); fill(A.face, SHADE, faceTurn); ctx.restore(); // shadow under the turned jaw
+      ctx.restore(); collar();
       return;
     }
     fill(J.shape, g, body);
@@ -821,7 +825,7 @@
     const since = now - blinkAt, bl = since < 130 * blinks + 40 ? Math.sin(clamp((since % 150) / 140) * Math.PI) : 0;
     const lids = v.eye * (1 - v.happy * 0.96) * (1 - bl), lift = v.brow * 1.1;
     ctx.save();
-    headSpace(); ctx.translate(8, 8);
+    headSpace(); ctx.translate(-3, 8);
     fill(J.nape, "#1f1d2d", hairWarp); fill(J.napeRim, "#1c7dfb", hairWarp);
     traced([RIG.hair[0]], hairWarp); // the back of the head
     ctx.lineCap = "round"; line(J.napeLocks, "#14131f", 7, hairWarp);
@@ -906,21 +910,29 @@
   const SWAP = 0.92, BURST = 1.12; // seconds: fully hidden, then pop
   let fx = null, dust = [], specks = [], palm = { L: null, R: null };
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function change(name) {
-    if (name === wear && !fx) return false;
-    if (fx && !fx.swapped) return false;
-    if (name === "kit") makeKit();
-    if (calm() || !started) { wear = name; keepFront = name === "suit"; specks = []; dust = []; turnTo(true); draw(); return true; }
+  function cloud(turning) {
     const puffs = [], bubbles = [], stars = [];
     for (let row = 0; row < 8; row++) for (let i = 0; i < 6; i++) { // rows of puffs, wide enough to hide elbows
-      const y = 566 + row * 122 + rnd(-22, 22), wide = 236 + Math.sin(clamp(row / 7) * Math.PI) * 96, x = 512 + (i / 5 * 2 - 1) * wide + rnd(-20, 20);
+      const y = 566 + row * 122 + rnd(-22, 22), wide = 236 + Math.sin(clamp(row / 7) * Math.PI) * 96 + (turning ? 36 : 0), x = 512 + (i / 5 * 2 - 1) * wide + rnd(-20, 20);
       const a = Math.atan2(y - 880, x - 512);
       puffs.push({ x, y, r: rnd(88, 128) - (row === 0 ? 22 : 0), at: (7 - row) * 0.055 + rnd(0, 0.12), a, far: rnd(120, 230), late: rnd(0, 0.14), w: rnd(0, 6) });
     }
+    // turning round has to hide his head as well
+    if (turning) for (let row = 0; row < 4; row++) for (let i = 0; i < 4; i++) {
+      const y = 112 + row * 118 + rnd(-16, 16), x = 512 + (i / 3 * 2 - 1) * 158 + rnd(-14, 14);
+      puffs.push({ x, y, r: rnd(98, 122), at: 0.3 + (3 - row) * 0.05 + rnd(0, 0.08), a: Math.atan2(y - 330, x - 512), far: rnd(120, 210), late: rnd(0, 0.14), w: rnd(0, 6) });
+    }
     puffs.sort((p, q) => p.y - q.y);
-    for (let i = 0; i < 20; i++) bubbles.push({ x: 512 + rnd(-330, 330), y: rnd(620, 1240), r: rnd(9, 34), at: rnd(0.15, 1.75), life: rnd(1.3, 2.4), up: rnd(150, 300), w: rnd(0, 6), hue: i % 3 });
+    for (let i = 0; i < (turning ? 34 : 20); i++) bubbles.push({ x: 512 + rnd(-330, 330), y: rnd(turning ? 260 : 620, 1240), r: rnd(9, 34), at: rnd(0.15, 1.75), life: rnd(1.3, 2.4), up: rnd(150, 300), w: rnd(0, 6), hue: i % 3 });
     for (let i = 0; i < 18; i++) stars.push({ x: 512 + rnd(-400, 400), y: rnd(300, 1150), r: rnd(16, 42), at: i < 6 ? rnd(0.2, 0.9) : BURST + rnd(0, 0.75), life: rnd(0.45, 0.8), c: ["#fff", "#daff3e", "#ffb054", "#9fd4ff"][i % 4] });
-    fx = { to: name, t: 0, swapped: false, popped: false, puffs, bubbles, stars };
+    return { puffs, bubbles, stars };
+  }
+  function change(name) {
+    if (fx && fx.to && !fx.swapped) return false;
+    if (name === wear) return false;
+    if (name === "kit") makeKit();
+    if (calm() || !started) { wear = name; fx = null; specks = []; dust = []; settleSide(); aim(); draw(); return true; }
+    fx = { to: name, t: 0, swapped: false, popped: false, ...cloud(false) };
     dust = []; specks = [];
     act("change", true);
     touchedAt = performance.now();
@@ -935,14 +947,18 @@
   }
   function stepFx(dt) {
     if (fx) {
-      fx.t += dt;
-      if (!fx.swapped && fx.t >= SWAP) { fx.swapped = true; wear = worn = fx.to; wearers.forEach((fn) => fn(wear)); }
+      fx.t += dt * (fx.to ? 1 : 1.6); // turning is quicker than dressing
+      if (!fx.swapped && fx.t >= SWAP) {
+        fx.swapped = true;
+        if (fx.to) { wear = worn = fx.to; wearers.forEach((fn) => fn(wear)); }
+        else { settleSide(); aim(); } // hidden by the cloud: the other side, and the pose that goes with it
+      }
       if (!fx.popped && fx.t >= BURST) {
         fx.popped = true;
-        for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), q = rnd(120, 460); puffDust(512 + Math.cos(a) * rnd(60, 230), 860 + Math.sin(a) * rnd(60, 280), 1, Math.cos(a) * q, Math.sin(a) * q - 60, 30, i % 4 === 0); }
-        settle();
+        for (let i = 0; i < (fx.to ? 70 : 26); i++) { const a = rnd(0, 6.28), q = rnd(120, 460); puffDust(512 + Math.cos(a) * rnd(60, 230), 860 + Math.sin(a) * rnd(60, 280), 1, Math.cos(a) * q, Math.sin(a) * q - 60, 30, i % 4 === 0); }
+        if (fx.to) settle();
       }
-      if (fx.t > 4.2) { fx = null; keepFront = wear === "suit"; } // in the jersey he turns his back again
+      if (fx.t > 4.2) fx = null;
     }
     for (const d of dust) { // drag, a lazy fall, a little swirl
       d.life += dt; const k = Math.exp(-dt * (d.big ? 3.4 : 2.3));
@@ -989,7 +1005,7 @@
         const grow = clamp((t - p.at) / 0.42), pop = 1 - Math.pow(1 - grow, 3) * Math.cos(grow * 7), out = clamp((t - BURST - p.late) / 0.5);
         if (grow <= 0 || out >= 1) continue;
         const fly = 1 - Math.pow(1 - out, 2.4), r = p.r * Math.max(0, pop) * (1 + Math.sin(t * 9 + p.w) * 0.05) * (1 + fly * 0.18) * (1 - Math.pow(out, 3));
-        const rise = (1 - grow) * 90, x = clamp(p.x + Math.cos(p.a) * p.far * fly + Math.sin(t * 5 + p.w) * 7, BOX.x + r + 6, BOX.x + BOX.w - r - 6), y = p.y + Math.sin(p.a) * p.far * fly * 0.8 + rise - fly * 40;
+        const rise = (1 - grow) * 90, x = clamp(p.x + Math.cos(p.a) * p.far * fly + Math.sin(t * 5 + p.w) * 7, BOX.x + r + 6, BOX.x + BOX.w - r - 6), y = Math.max(p.y + Math.sin(p.a) * p.far * fly * 0.8 + rise - fly * 40, BOX.y + r + 6);
         ctx.globalAlpha = 1 - Math.pow(out, 2);
         ctx.beginPath(); disc(x, y, r); ctx.fillStyle = x < 512 ? "#a9c8ff" : "#ffd2a8"; ctx.fill(); // lit like him: blue left, orange right
         ctx.beginPath(); disc(x + (x < 512 ? 4 : -4), y + 2, r * 0.965); ctx.fillStyle = "#cddcfb"; ctx.fill();
@@ -1027,23 +1043,33 @@
   const wearers = new Set();
 
   /* ---------- front and back ----------
-     Changing side is a short dissolve: the old drawing fades out on top of the new one. */
-  const FADE = 0.24;
-  let ghost = null, keepFront = false;
-  const wanted = () => (base.view === "back" && !keepFront && !fx ? { view: "back", worn: "kit" } : { view: "front", worn: fx ? worn : wear });
-  function turnTo(instant) {
-    const w = wanted();
-    if (w.view === view && w.worn === worn) return;
-    if (!instant && !calm()) {
-      const c = ghost ? ghost.c : document.createElement("canvas");
+     Only the jersey has a back worth showing. When a scroll reaches (or leaves) the Number 24
+     section he turns round inside a cloud of bubbles; in the suit he keeps facing front. */
+  const FADE = 0.24, CLEAR = 1.9; // CLEAR: the cloud has gone, so he may turn again
+  let ghost = null;
+  const sceneOf = (id) => (SCENES[id].view !== "back" || (wear === "kit" && !(fx && fx.to)) ? SCENES[id] : SCENES.playerSuit);
+  const sideOf = (scene) => scene.view || "front";
+  function settleSide() { base = sceneOf(section); view = sideOf(base); if (!(fx && fx.to)) worn = wear; ghost = null; }
+  function follow() { // bring his side and pose in line with the section on screen
+    if (fx && !fx.to && !fx.swapped) return; // the cloud will do it
+    const next = sceneOf(section);
+    if (sideOf(next) === view) { if (next !== base) { base = next; aim(); } return; }
+    if (calm()) { settleSide(); aim(); return; }
+    if (fx && fx.to) { // changing clothes while his back is turned: a short dissolve to the front, the cloud is already coming
+      const c = document.createElement("canvas");
       c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0);
-      ghost = { c, t: 0 };
+      settleSide(); aim(); ghost = { c, t: 0 }; return;
     }
-    view = w.view; worn = w.worn;
+    if (fx && fx.t < CLEAR) return;
+    const left = fx ? fx.bubbles.map((b) => ({ ...b, at: b.at - fx.t })) : []; // bubbles still in the air stay there
+    makeKit();
+    fx = { to: null, t: 0, swapped: false, popped: false, ...cloud(true) };
+    fx.bubbles.push(...left);
+    touchedAt = performance.now(); wake(1200);
   }
   function stepSide(dt) {
     if (ghost && (ghost.t += dt / FADE) >= 1) ghost = null;
-    turnTo();
+    follow();
   }
   function drawGhost() {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - smooth(ghost.t); ctx.drawImage(ghost.c, 0, 0, canvas.width, canvas.height); ctx.restore();
@@ -1152,12 +1178,11 @@
   let tops = [], want = "hero", sectionTimer = 0;
   function setSection(id) {
     if (!SCENES[id] || id === section) return;
-    section = id; base = SCENES[id]; keepFront = false;
-    if (base.view === "back") makeKit();
+    section = id;
     clearTimeout(actTimer); over = null; // acts give way at once; the springs carry on from here
     if (id === "education" && !capImg) { capImg = new Image(); capImg.onload = () => wake(); capImg.src = "assets/props/gradcap.webp"; }
     touchedAt = Math.max(touchedAt, performance.now() - 14000);
-    aim(); planIdle(); wake(1200);
+    follow(); aim(); planIdle(); wake(1200);
     listeners.forEach((fn) => fn(id));
   }
   function pickSection(from = scrollY) {
@@ -1199,11 +1224,11 @@
     try { if (localStorage.getItem("outfit") === "kit") wear = "kit"; } catch (e) {}
     measure();
     clearTimeout(sectionTimer);
-    section = want; base = SCENES[section] || SCENES.hero;
+    section = SCENES[want] ? want : "hero"; settleSide();
     aim();
     for (const key of KEYS) v[key] = to[key]; // begin settled
     handL = L[base.l]; handR = R[base.r]; nextL = nextR = null;
-    worn = wear; turnTo(true);
+    
     draw();
     canvas.classList.add("is-on");
     addEventListener("load", measure);
@@ -1226,15 +1251,15 @@
   window.Toon = {
     start, scroll, pointer, measure, play: (name) => act(name, true), onScene: (fn) => listeners.add(fn),
     // clothes: Toon.wear("kit") puts the jersey on with the cloud, Toon.wear("suit") takes it off
-    wear: (name) => change(name), get outfit() { return fx && !fx.swapped ? fx.to : wear; }, onWear: (fn) => wearers.add(fn),
-    _wear: (name) => { wear = worn = name; draw(); },
+    wear: (name) => change(name), get outfit() { return fx && fx.to && !fx.swapped ? fx.to : wear; }, onWear: (fn) => wearers.add(fn),
+    _wear: (name) => { wear = worn = name; settleSide(); draw(); },
     _go: (id) => { clearTimeout(sectionTimer); want = id; setSection(id); },
     _freeze: (id, name) => { // for still checks: settle in a pose without animation
-      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); base = SCENES[id]; section = id; over = name || null; aim(); ghost = null; turnTo(true);
+      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); fx = null; section = id; over = name || null; settleSide(); aim();
       for (const key of KEYS) { v[key] = to[key]; vel[key] = 0; }
       const s = { ...base, ...(over || {}) }; handL = L[s.l]; handR = R[s.r]; nextL = nextR = null; v.popL = v.popR = 1;
       cancelAnimationFrame(raf); raf = 0; draw();
     },
-    _state: () => ({ section, over, fx: !!fx, view, worn, fading: !!ghost, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
+    _state: () => ({ section, over, fx: fx ? (fx.to ? "clothes" : "turn") : false, view, worn, fading: !!ghost, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
   };
 })();
