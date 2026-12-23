@@ -130,14 +130,21 @@
 
   /* backdrop: camera, dimming, glow, props, progress line */
   const dim = $("contentDim"), beam = $("scrollBeam"), props = $("props"), glows = all(".glow");
-  let lastDim = -1, isPast = false;
+  let lastDim = -1, isPast = false, spotUntil = 0;
+  // Bring the figure forward for a moment, e.g. while he changes clothes behind phone content.
+  function spotlight(ms) {
+    if (!on()) return;
+    spotUntil = performance.now() + ms;
+    dim.classList.add("is-spot"); kick();
+    setTimeout(() => { if (performance.now() >= spotUntil - 20) { kick(); setTimeout(() => dim.classList.remove("is-spot"), 700); } }, ms);
+  }
   drivers.push({
     live: true,
     step() {
       const m = on() ? 1 : 0, small = S.W < 900, p = clamp(S.smoothY / S.max);
       beam.style.transform = `scaleX(${clamp(S.y / S.max).toFixed(4)})`;
       const light = root.dataset.theme === "light", most = light ? (S.W >= 1440 ? 0.8 : 1) : S.W >= 1440 ? 0.42 : S.W >= 900 ? 0.55 : 0.84;
-      const d = +(clamp((S.y - S.H * 0.55) / (S.H * 0.6)) * most).toFixed(3);
+      const d = +(clamp((S.y - S.H * 0.55) / (S.H * 0.6)) * most * (performance.now() < spotUntil ? 0.35 : 1)).toFixed(3);
       if (d !== lastDim) { dim.style.opacity = d; lastDim = d; }
       const past = S.y > S.H * 1.05;
       if (past !== isPast) { isPast = past; root.classList.toggle("past-hero", past); }
@@ -506,7 +513,7 @@
   function label() { if (toggle) { toggle.setAttribute("aria-checked", on()); toggle.querySelector("b").textContent = on() ? "on" : "off"; } }
   toggle?.addEventListener("click", () => setMotion(!on()));
 
-  window.Motion = { on, kick, morph, moveNav, filterWall, remeasure, set: setMotion, _state: () => ({ S, scene, live: drivers.map((d) => d.live), running: !!raf, pinned: root.classList.contains("pin-work") }) };
+  window.Motion = { on, kick, spotlight, morph, moveNav, filterWall, remeasure, set: setMotion, _state: () => ({ S, scene, live: drivers.map((d) => d.live), running: !!raf, pinned: root.classList.contains("pin-work") }) };
 
   /* ---------- go ---------- */
   label();

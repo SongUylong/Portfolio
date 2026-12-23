@@ -216,6 +216,22 @@ html.is-still .prop img { animation-play-state: paused !important; }
   .sheet-panel.panel::after { display: none; }
 }
 
+/* outfit button: the shirt he would change into; a puff of sparkles when pressed */
+.outfit-toggle { position: relative; margin-left: 0; color: var(--hi); }
+.outfit-toggle .i-tie, .outfit-toggle.is-kit .i-shirt { display: none; }
+.outfit-toggle.is-kit .i-tie { display: block; }
+.motion .outfit-toggle:hover .ui-icon { rotate: -12deg; }
+.outfit-toggle::before, .outfit-toggle::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; opacity: 0; pointer-events: none;
+  box-shadow: 0 -24px #fff, 17px -17px var(--lime), 24px 0 #fff, 17px 17px var(--blue), 0 24px #fff, -17px 17px var(--lime), -24px 0 #fff, -17px -17px var(--accent-warm);
+}
+.motion .outfit-toggle.is-magic::before { animation: sparkle 0.75s var(--out); }
+.motion .outfit-toggle.is-magic::after { animation: sparkle 0.75s var(--out) 0.12s; }
+.motion .outfit-toggle.is-magic .ui-icon { animation: twirl 0.8s var(--spring); }
+@keyframes sparkle { from { opacity: 1; transform: rotate(0) scale(0.35); } to { opacity: 0; transform: rotate(50deg) scale(1.35); } }
+@keyframes twirl { from { transform: rotate(-200deg) scale(0.3); } }
+.content-dim.is-spot { transition: opacity 0.5s ease; }
+
 /* ---------- experience: a beam runs down the line and lights the nodes ---------- */
 .tl-beam, .tl-head { position: absolute; left: 5px; top: 8px; pointer-events: none; display: none; }
 .motion .timeline::before { opacity: 0.35; }

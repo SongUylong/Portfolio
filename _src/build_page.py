@@ -391,6 +391,7 @@ def build_header():
     </nav>
 
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme">{icon("sun", "ui-icon i-sun")}{icon("moon", "ui-icon i-moon")}</button>
+    <button type="button" class="theme-toggle outfit-toggle" id="outfitToggle" aria-label="Change outfit: put on the Paragon.U jersey" title="Change outfit">{icon("shirt", "ui-icon i-shirt")}{icon("tie", "ui-icon i-tie")}</button>
     <button type="button" class="header-cv" data-detail="cv-view">{icon("ext")}<span>CV</span></button>
   </header>
 

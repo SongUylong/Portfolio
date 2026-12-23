@@ -225,6 +225,27 @@
   }
   initSheet();
 
+  // Suit or club jersey. toon.js plays the cloud, the change and the dusting off.
+  (function initOutfit() {
+    const btn = $("outfitToggle"), toon = window.Toon;
+    if (!btn) return;
+    if (!toon) { btn.hidden = true; return; }
+    const label = (name) => {
+      btn.classList.toggle("is-kit", name === "kit");
+      btn.setAttribute("aria-label", name === "kit" ? "Change outfit: back to the suit" : "Change outfit: put on the Paragon.U jersey");
+    };
+    label(toon.outfit);
+    toon.onWear(label);
+    btn.addEventListener("click", () => {
+      const next = toon.outfit === "kit" ? "suit" : "kit";
+      if (!toon.wear(next)) return; // still inside the cloud
+      try { localStorage.setItem("outfit", next); } catch (e) {}
+      label(next);
+      btn.classList.remove("is-magic"); void btn.offsetWidth; btn.classList.add("is-magic");
+      Motion.spotlight(5600);
+    });
+  })();
+
   // Light/dark theme. The new theme grows in as a circle from the bottom-left corner.
   (function initTheme() {
     const btn = $("themeToggle");

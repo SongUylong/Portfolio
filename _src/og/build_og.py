@@ -4,7 +4,8 @@
 The figure is the one on the page: toon.js draws it, frozen in the waving pose.
 Run from anywhere: python3 _src/og/build_og.py
 Then bump og.jpg?v= in index.html (three places) so apps fetch the new card.
-Needs Brave, and playwright-core (set PLAYWRIGHT_CORE to its folder if it moved).
+Needs playwright-core and its headless Chromium (set PLAYWRIGHT_CORE / CHROMIUM if they moved).
+Do not point it at Brave: a headless copy makes macOS think Eric's own Brave is already open.
 """
 import json
 import os
@@ -12,7 +13,8 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-BRAVE = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+CHROMIUM = os.environ.get("CHROMIUM", os.path.expanduser(
+    "~/.cache/ms-playwright-local/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell"))
 PLAYWRIGHT = os.environ.get("PLAYWRIGHT_CORE", os.path.expanduser(
     "~/code/salaIntern/sala-sprint/node_modules/playwright-core"))
 
@@ -73,12 +75,14 @@ shot = """
 const { chromium } = require(%s);
 (async () => {
   const b = await chromium.launch({ executablePath: %s, headless: true });
+  try {
   const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
   p.on('pageerror', (e) => { console.error(e.message); process.exitCode = 1; });
   await p.goto(%s); await p.waitForFunction(() => document.title === 'ready' && [...document.images].every((i) => i.complete && i.naturalWidth));
-  await p.screenshot({ path: %s }); await b.close();
+  await p.screenshot({ path: %s });
+  } finally { await b.close(); }
 })();
-""" % tuple(json.dumps(v) for v in (PLAYWRIGHT, BRAVE, "file://" + out_html, png))
+""" % tuple(json.dumps(v) for v in (PLAYWRIGHT, CHROMIUM, "file://" + out_html, png))
 subprocess.run(["node", "-e", shot], check=True, timeout=60)
 subprocess.run(["magick", png, "-resize", "1200x630", "-strip", "-quality", "90", os.path.join(ROOT, "assets", "og.jpg")], check=True)
 os.remove(png)
