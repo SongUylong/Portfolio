@@ -444,6 +444,14 @@ song_uylong — full-stack developer
       <a href="#work" class="scroll-cue" aria-label="Scroll to work"><span></span>SCROLL</a>
     </section>
 
+    <section class="section player" id="player" aria-label="Number 24, Paragon.U Table Tennis Club">
+      <div class="player-tag reveal">
+        <span class="eyebrow" data-scramble>// table tennis</span>
+        <h2 class="section-heading" data-split>Number 24</h2>
+        <p class="section-copy">Paragon.U Table Tennis Club</p>
+      </div>
+    </section>
+
     <div class="ribbons" id="ribbons" aria-hidden="true">
       <div class="ribbon ribbon-b"><div class="ribbon-track">{"".join(f'<span class="tape-word">{e(t)}</span><span class="tape-star"></span>' for t in TAPE * 4)}</div></div>
       <div class="ribbon ribbon-a"><div class="ribbon-track">{"".join(f'<span class="band-word{" is-outline" if i % 2 else ""}">{e(t)}</span><span class="band-dot"></span>' for i, t in enumerate(BAND * 4))}</div></div>

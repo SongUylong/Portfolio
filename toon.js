@@ -148,6 +148,7 @@
     point: [707, 880, 819, 726, "point", -47],
     cross: [722, 900, 424, 852, "arm", -148],
     under: [714, 928, 470, 945, "tuck", 190, true],
+    back: [902, 776, 858, 626, "thumb", -168], // seen from behind: elbow out, thumb pointing at his name
   };
   function bones(S, p, out) {
     const [ex, ey, hx, hy, shape, dir, mir] = p;
@@ -174,6 +175,7 @@
   };
   const SCENES = {
     hero: { l: "rest", r: "rest", mouth: "soft" },
+    player: { view: "back", l: "rest", r: "back", mouth: "smirk", roll: 5, gx: -0.4, gy: 0.05, brow: 2, browR: 5, eye: 0.84, zoom: 1 },
     experience: { l: "cross", r: "cross", mouth: "grin", brow: 2 },
     skills: { l: "chin", r: "under", mouth: "smirk", roll: -6, yaw: 0.45, gx: 0.75, gy: -0.75, brow: 3, browR: 5 },
     work: { l: "rest", r: "palm", mouth: "grin", roll: 2.5, yaw: 0.35, gx: 0.6, gy: 0.1, brow: 3 },
@@ -213,10 +215,12 @@
       [980, { r: "dust", brushR: 1, yaw: -0.8, gx: -0.9, gy: 0.9, pitch: 0.4, roll: -5, mouth: "smirk", brow: 3 }],
       [620, { l: "palms", r: "palms", brushL: 0.8, brushR: 0.8, pitch: 0.5, gy: 0.8, gx: 0, mouth: "grin" }],
       [950, { l: "thumb", wink: 1, mouth: "grin", roll: 5, brow: 4, hopv: 240 }], [150, { mouth: "grin" }]],
+    showoff: [[200, { rf: -9, brow: 7 }], [200, { rf: 5 }], [200, { rf: -9, brow: 7 }], [200, { rf: 5 }], [500, { mouth: "grin", eye: 1 }], [120, {}]],
+    over: [[700, { yaw: 0.8, gx: 0.8, brow: 4 }], [700, { yaw: -0.5, gx: -0.7, mouth: "grin" }], [120, {}]],
     dazzle: [[520, { happy: 0.9, eye: 0.5, pitch: 0.4, roll: -4, mouth: "smirk" }], [250, { brow: 5, mouth: "grin" }]],
   };
   const IDLE = {
-    hero: ["look", "glasses", "groove", "shrug", "wink", "hello"], experience: ["nod", "look", "wink", "laugh"],
+    player: ["showoff", "wink", "over", "showoff"], hero: ["look", "glasses", "groove", "shrug", "wink", "hello"], experience: ["nod", "look", "wink", "laugh"],
     skills: ["ponder", "idea", "nod"], work: ["offer", "nod", "wink"], posters: ["jab", "nod", "laugh"],
     highlights: ["wink", "double", "pump"], education: ["pat", "bow", "nod"], contact: ["hello", "both", "laugh"],
   };
@@ -230,7 +234,7 @@
     hop: [0, 15, 0.42], squash: [0, 17, 0.4], hairX: [0, 11, 0.24], hairY: [0, 13, 0.25], tie: [0, 9, 0.2],
     gx: [0, 20, 0.95], gy: [0, 20, 0.95], brow: [0, 15, 0.6], browR: [0, 15, 0.6], eye: [1, 18, 0.75], happy: [0, 17, 0.9], wink: [0, 24, 0.95],
     m0: [41, 15, 0.7], m1: [385, 15, 0.7], m2: [383, 15, 0.7], m3: [393, 15, 0.7], m4: [394, 15, 0.62], m5: [408, 15, 0.62],
-    m6: [0, 16, 1], m7: [0, 16, 1], m8: [0, 14, 0.8], wave: [0, 7, 1], brushL: [0, 13, 1], brushR: [0, 13, 1], shake: [0, 9, 1], cap: [0, 9, 0.55], spark: [0, 9, 0.8],
+    m6: [0, 16, 1], m7: [0, 16, 1], m8: [0, 14, 0.8], wave: [0, 7, 1], brushL: [0, 13, 1], brushR: [0, 13, 1], shake: [0, 9, 1], cap: [0, 9, 0.55], zoom: [1, 5, 1], spark: [0, 9, 0.8],
     popL: [1, 20, 0.45], popR: [1, 20, 0.45],
   };
   const v = {}, vel = {}, to = {}, KEYS = Object.keys(SPEC);
@@ -270,7 +274,7 @@
     if (!nextR) handR = r;
     to.roll = s.roll || 0; to.pitch = s.pitch || 0; to.shrug = s.shrug || 0; to.dip = s.dip || 0;
     to.brow = s.brow || 0; to.browR = s.browR || 0; to.eye = s.eye || 1; to.happy = s.happy || 0; to.wink = s.wink || 0;
-    to.wave = s.wave || 0; to.brushL = s.brushL || 0; to.brushR = s.brushR || 0; to.shake = s.shake || 0; to.cap = s.cap || 0; to.spark = s.spark || 0; to.squash = s.squash || 0;
+    to.wave = s.wave || 0; to.brushL = s.brushL || 0; to.brushR = s.brushR || 0; to.shake = s.shake || 0; to.cap = s.cap || 0; to.zoom = s.zoom ? (small() ? 1.27 : 1.07) : 1; to.spark = s.spark || 0; to.squash = s.squash || 0;
     const m = MOUTH[s.mouth || "soft"];
     for (let i = 0; i < 9; i++) to["m" + i] = m[i];
     if (s.hopv && !calm() && over && !over.hopped) { vel.hop += s.hopv; over.hopped = true; }
@@ -319,7 +323,7 @@
     }, 1800 + Math.random() * 3400);
   }
   const small = () => innerWidth < 900;
-  const onScreen = () => !small() || section === "hero" || section === "contact";
+  const onScreen = () => !small() || section === "hero" || section === "player" || section === "contact";
 
   /* ---------- drawing ---------- */
   let br = 0, T = 0;
@@ -422,7 +426,10 @@
     ctx.translate(24, 0);
     ctx.rotate(j.h - c);
     ctx.scale(j.pop, j.pop * (j.hand.mir ? -1 : 1));
-    if (j.hand.shape !== "arm") { ctx.fillStyle = SKIN; ctx.fillRect(-22, -30, 30, 60); }
+    if (j.hand.shape !== "arm") {
+      ctx.fillStyle = SKIN;
+      if (worn === "kit") { ctx.beginPath(); disc(-2, 0, 28.5); ctx.fill(); } else ctx.fillRect(-22, -30, 30, 60); // a bare wrist can bend
+    }
     const bend = j.lag * RAD * (j.hand.mir ? -1 : 1);
     traced(RIG.hands[j.hand.shape], (x, y) => { // fingers trail behind the wrist
       const d = Math.max(0, x - 30) / 170, a = bend * d;
@@ -430,9 +437,8 @@
       wx = x * ca - y * sa; wy = x * sa + y * ca;
     });
     ctx.restore();
-    if (wear === "kit" && j.hand.shape !== "arm") { // bare wrist: skin runs on into the hand
-      ctx.fillStyle = SKIN; ctx.fillRect(-14, -24, 52, 48);
-      ctx.fillStyle = SHADE; ctx.fillRect(-14, s > 0 ? 22 : -27, 52, 5);
+    if (worn === "kit" && j.hand.shape !== "arm") { // bare wrist: skin runs on into the hand
+      ctx.fillStyle = SKIN; ctx.beginPath(); disc(23, 0, 25); ctx.fill(); ctx.fillRect(-12, -23, 34, 46);
     } else if (j.hand.shape !== "arm") {
       ctx.beginPath();
       ctx.moveTo(-9, -37); ctx.quadraticCurveTo(-1, 0, -9, 37); ctx.lineTo(21, 36); ctx.quadraticCurveTo(29, 0, 21, -36); ctx.closePath();
@@ -481,7 +487,8 @@
   /* ---------- the jersey: Paragon.U Table Tennis Club, made by 2R Sport ----------
      The print (dots, slash, logos) is painted once into small textures, then laid on the
      body in thin rows that follow the same bend as the rest of him. */
-  let wear = "suit";
+  let wear = "suit";                  // what the visitor chose
+  let worn = "suit", view = "front";  // what is drawn right now
   const J = {
     shape: parse("M441 490 C 432 506 420 518 407 525 L299 575 C 288 588 284 610 285 640 L312 756 C 326 806 334 856 336 906 C 338 990 328 1090 320 1184 C 380 1210 450 1220 512 1220 C 574 1220 644 1210 704 1184 C 696 1090 686 990 688 906 C 690 856 698 806 712 756 L739 640 C 740 610 736 588 725 575 L617 525 C 604 518 592 506 583 490 L512 596Z"),
     neck: parse("M449 396 L449 486 C 458 520 486 558 512 584 C 538 558 566 520 576 486 L576 396Z"),
@@ -501,6 +508,16 @@
     handle: parse("M279 238 L306 225 L342 302 L318 314Z"),
     crack: parse("M300 72 C 280 84 268 100 260 122 M232 118 C 242 126 246 132 244 142 M232 150 C 242 148 250 150 252 162 M262 128 C 268 138 276 140 284 136 M270 150 C 266 156 268 162 274 166"),
   };
+  Object.assign(J, { // seen from behind
+    backShape: parse("M441 490 C 432 506 420 518 407 525 L299 575 C 288 588 284 610 285 640 L312 756 C 326 806 334 856 336 906 C 338 990 328 1090 320 1184 C 380 1210 450 1220 512 1220 C 574 1220 644 1210 704 1184 C 696 1090 686 990 688 906 C 690 856 698 806 712 756 L739 640 C 740 610 736 588 725 575 L617 525 C 604 518 592 506 583 490 C 560 512 464 512 441 490Z"),
+    backNeck: parse("M449 380 L449 492 C 470 512 554 512 576 492 L576 380Z"),
+    backCollar: parse("M449 476 C 440 482 434 492 431 505 C 456 532 484 541 512 541 C 540 541 568 532 593 505 C 590 492 584 482 576 476 C 560 502 464 502 449 476Z"),
+    backCollarEdge: parse("M431 505 C 456 532 484 541 512 541 C 540 541 568 532 593 505"),
+    backFolds: parse("M330 772 C 348 812 376 832 408 838 C 376 846 344 830 332 802Z M694 772 C 676 812 648 832 616 838 C 648 846 680 830 692 802Z M340 930 C 392 968 452 978 520 966 C 460 996 380 990 340 958Z M684 1000 C 640 1040 590 1052 530 1044 C 590 1070 652 1060 686 1026Z"),
+    nape: parse("M336 196 C 328 244 332 286 352 312 C 372 336 402 340 424 356 C 440 368 446 386 454 400 L498 396 L470 300 L440 210Z"),
+    napeLocks: parse("M350 238 C 354 280 372 310 404 328 M378 250 C 382 292 400 322 432 346 M410 290 C 416 322 432 350 456 380"),
+    napeRim: parse("M331 214 C 326 250 330 288 349 314 L355 311 C 337 286 333 250 340 214Z"),
+  });
   J.shoulderR = mirror(J.shoulderL); J.seamR = mirror(J.seamL);
   const BODY = { x: 272, y: 470, w: 480, h: 764 }, ARM = { w: 204, h: 128 };
   const tint = (t) => { // print colours: blue, violet, magenta
@@ -549,36 +566,54 @@
     }
     g.restore();
   }
-  function number24(g, x, y, h) { // inline numerals: white strokes with a thin line inside
-    g.save(); g.translate(x, y); g.scale(h / 100, h / 100); g.lineJoin = "round"; g.lineCap = "butt";
-    const p = new Path2D("M-46 -26 C-46 -58 -8 -58 -8 -28 C-8 -8 -44 22 -44 44 L-6 44 M34 46 L34 -46 L8 22 L50 22");
-    g.strokeStyle = "#f3f5fb"; g.lineWidth = 15; g.stroke(p); g.strokeStyle = "#161c46"; g.lineWidth = 2.6; g.stroke(p); g.restore();
+  const NAME = "UYLONG";
+  function number24(g, x, y, h, inlay = "#161c46") { // tall numerals with a thin line running inside
+    g.save(); g.translate(x, y); g.scale(h / 114, h / 114); g.lineJoin = "round"; g.lineCap = "butt";
+    const p = new Path2D("M-49 -21 L-49 -30 C-49 -56 -10 -56 -10 -28 C-10 -4 -49 28 -49 49.5 L-3 49.5 M37 57 L37 -49.5 L33 -49.5 L6 22 L6 26 L57 26");
+    g.strokeStyle = "#f3f5fb"; g.lineWidth = 15; g.stroke(p);
+    g.strokeStyle = inlay; g.lineWidth = 2.3; g.stroke(new Path2D("M-49 -24 L-49 -30 C-49 -56 -10 -56 -10 -28 C-10 -4 -49 28 -49 49.5 L-7 49.5 M37 52 L37 -49.5 L33 -49.5 L6 22 L6 26 L53 26")); g.restore();
+  }
+  function jerseyName(g, x, y, text, w) { // condensed, slanted capitals
+    g.save(); g.translate(x, y); g.transform(0.84, 0, -0.17, 1.12, 0, 0); g.textAlign = "center"; g.fillStyle = "#f3f5fb";
+    g.font = "700 64px Montserrat, sans-serif"; g.fillText(text, 0, 0, w / 0.84); g.restore();
+  }
+  function flag(g, x, y, w) { // Cambodia: blue, red, blue, with Angkor Wat
+    const h = w * 0.64; g.save(); g.translate(x - w / 2, y - h / 2);
+    g.fillStyle = "#1c3fae"; g.fillRect(0, 0, w, h); g.fillStyle = "#e1202c"; g.fillRect(0, h / 4, w, h / 2); g.fillStyle = "#fff"; g.beginPath();
+    const c = w / 2, b = h * 0.66; g.moveTo(c - w * 0.2, b); g.lineTo(c - w * 0.2, b - h * 0.08);
+    for (const [dx, t] of [[-0.13, 0.2], [0, 0.32], [0.13, 0.2]]) { g.lineTo(c + (dx - 0.045) * w, b - h * 0.1); g.lineTo(c + dx * w, b - h * t); g.lineTo(c + (dx + 0.045) * w, b - h * 0.1); }
+    g.lineTo(c + w * 0.2, b - h * 0.08); g.lineTo(c + w * 0.2, b); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(255,255,255,0.65)"; g.lineWidth = 1; g.strokeRect(0, 0, w, h); g.restore();
   }
   // the slash runs from his left armpit down to the middle
   const SLASH = { x1: 722, y1: 780, x2: 505, y2: 992 }, slashY = (x) => SLASH.y1 + (x - SLASH.x1) * (SLASH.y2 - SLASH.y1) / (SLASH.x2 - SLASH.x1);
   function makeKit() {
     if (tex && texK === k) return;
     texK = k;
-    const front = sheet(BODY.w, BODY.h, k, (g) => {
+    const panel = (back) => sheet(BODY.w, BODY.h, k, (g) => {
       g.translate(-BODY.x, -BODY.y);
       const base = g.createLinearGradient(0, 480, 0, 1220);
       base.addColorStop(0, "#1e2860"); base.addColorStop(0.5, "#171d4b"); base.addColorStop(1, "#111539");
       g.fillStyle = base; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h);
       const f1 = (y) => 1 - smooth((y - 830) / 130), f3 = (y) => smooth((y - 880) / 120), f4 = (y) => smooth((y - 1030) / 110);
       glow(g, 372, 510, 480, 970, (y) => f1(y)); dots(g, 372, 510, 482, 970, 1, (x, y) => f1(y + (510 - x) * 0.4));
-      dots(g, 650, 752, 500, 900, 1, (x, y) => (y < slashY(x) - 22 ? 1 : 0));
-      glow(g, 510, 649, 860, 1234, f3); dots(g, 510, 649, 830, 1234, 1, (x, y) => (y > slashY(x) + 24 ? 1 : 0));
+      dots(g, 650, 752, 500, 900, 1, (x, y) => (back ? 1 - smooth((y - 760) / 120) : y < slashY(x) - 22 ? 1 : 0));
+      glow(g, 510, 649, 860, 1234, f3); dots(g, 510, 649, 830, 1234, 1, (x, y) => (back ? smooth((y - 900 + (x - 510) * 0.5) / 90) : y > slashY(x) + 24 ? 1 : 0));
       glow(g, 300, 384, 1040, 1234, f4); dots(g, 300, 384, 1030, 1234, 1, (x, y) => f4(y));
-      // white slash, cooling to blue as it fades into the cloth
-      const l = g.createLinearGradient(SLASH.x1, SLASH.y1, SLASH.x2, SLASH.y2);
-      l.addColorStop(0, "#fff"); l.addColorStop(0.5, "#eef2fa"); l.addColorStop(0.76, "#7d9fd0"); l.addColorStop(1, "rgba(38,58,120,0)");
-      g.strokeStyle = l; g.lineWidth = 27; g.beginPath(); g.moveTo(SLASH.x1 + 30, SLASH.y1 - 29); g.lineTo(SLASH.x2, SLASH.y2); g.stroke();
-      boltLogo(g, 418, 662, 44, "#fff"); clubLogo(g, 608, 662, 92);
-      g.save(); g.translate(640, 1138); g.rotate(-0.07); // maker's label
-      g.fillStyle = "#f4f6fb"; g.beginPath(); g.roundRect(-25, -17, 50, 34, 4); g.fill();
-      g.strokeStyle = "#1a2150"; g.lineWidth = 1.4; g.strokeRect(-21, -13, 42, 19);
-      g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 4); g.stroke(); g.beginPath(); g.arc(-10, -4, 4.4, 0, 7); g.fillStyle = "#d83330"; g.fill();
-      boltLogo(g, 11, -3.4, 13, "#1a2150"); g.fillStyle = "#1a2150"; g.fillRect(-19, 9, 38, 1.8); g.fillRect(-11, 12.6, 22, 1.8); g.restore();
+      if (back) {
+        flag(g, 512, 566, 42); jerseyName(g, 512, 646, NAME, 262); number24(g, 508, 778, 226, "#171d4b");
+      } else {
+        // white slash, cooling to blue as it fades into the cloth
+        const l = g.createLinearGradient(SLASH.x1, SLASH.y1, SLASH.x2, SLASH.y2);
+        l.addColorStop(0, "#fff"); l.addColorStop(0.5, "#eef2fa"); l.addColorStop(0.76, "#7d9fd0"); l.addColorStop(1, "rgba(38,58,120,0)");
+        g.strokeStyle = l; g.lineWidth = 27; g.beginPath(); g.moveTo(SLASH.x1 + 30, SLASH.y1 - 29); g.lineTo(SLASH.x2, SLASH.y2); g.stroke();
+        boltLogo(g, 418, 662, 44, "#fff"); clubLogo(g, 608, 662, 92);
+        g.save(); g.translate(640, 1138); g.rotate(-0.07); // maker's label
+        g.fillStyle = "#f4f6fb"; g.beginPath(); g.roundRect(-25, -17, 50, 34, 4); g.fill();
+        g.strokeStyle = "#1a2150"; g.lineWidth = 1.4; g.strokeRect(-21, -13, 42, 19);
+        g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 4); g.stroke(); g.beginPath(); g.arc(-10, -4, 4.4, 0, 7); g.fillStyle = "#d83330"; g.fill();
+        boltLogo(g, 11, -3.4, 13, "#1a2150"); g.fillStyle = "#1a2150"; g.fillRect(-19, 9, 38, 1.8); g.fillRect(-11, 12.6, 22, 1.8); g.restore();
+      }
       const edge = g.createLinearGradient(300, 0, 724, 0); // the body turns away at the sides
       edge.addColorStop(0, "rgba(6,8,28,0.5)"); edge.addColorStop(0.16, "rgba(6,8,28,0)"); edge.addColorStop(0.84, "rgba(6,8,28,0)"); edge.addColorStop(1, "rgba(6,8,28,0.5)");
       g.fillStyle = edge; g.fillRect(BODY.x, 760, BODY.w, 500);
@@ -599,9 +634,9 @@
       g.fillStyle = "rgba(196,210,255,0.55)"; g.fillRect(160.6, -64, 1.6, 128);
       g.save(); g.translate(181, 0); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#eef2ff"; g.font = "700 8.6px Montserrat, sans-serif"; g.fillText("PARAGON.U TABLE TENNIS CLUB", 0, 0); g.restore();
     });
-    tex = { front, armL: arm(1), armR: arm(-1) };
+    tex = { front: panel(false), back: panel(true), armL: arm(1), armR: arm(-1) };
   }
-  document.fonts?.load?.("700 20px Montserrat").then(() => { tex = null; if (wear === "kit") wake(); });
+  document.fonts?.load?.("700 20px Montserrat").then(() => { tex = null; if (worn === "kit") wake(); });
 
   function lay(img, y0, y1) { // the print, row by row, along the bend of the body
     const step = 16, r = texK, from = Math.max(BODY.y, y0), end = Math.min(BODY.y + BODY.h, y1);
@@ -621,10 +656,17 @@
       if (visibleTo > 1400) fill(J.legs, SKIN);
       fill(J.shorts, g); fill(J.shorts, "#161c46", (x, y) => { wx = 512 + (x - 512) * 0.965; wy = y - 3; });
       line(J.shortsHem, "rgba(196,210,255,0.4)", 1.6);
-      if (visibleTo > 1290) { clubLogo(ctx, 392, 1366, 84); number24(ctx, 630, 1330, 74); boltLogo(ctx, 634, 1388, 34, "#f3f5fb"); }
+      if (visibleTo > 1290 && view === "front") { clubLogo(ctx, 392, 1366, 84); number24(ctx, 630, 1330, 74); boltLogo(ctx, 634, 1388, 34, "#f3f5fb"); }
     }
     const g = ctx.createLinearGradient(262, 0, 762, 0);
     g.addColorStop(0.49, BLUE); g.addColorStop(0.51, ORANGE);
+    if (view === "back") {
+      fill(J.backShape, g, body);
+      ctx.save(); ctx.beginPath(); add(J.backShape, inner); ctx.clip(); lay(tex.back, 470, 1234); fill(J.backFolds, "rgba(5,7,26,0.3)", inner); ctx.restore();
+      ctx.setLineDash([7, 5]); line(J.hem, "rgba(196,210,255,0.4)", 1.6, inner); ctx.setLineDash([]);
+      fill(J.backNeck, "#f1ab78", body); collar();
+      return;
+    }
     fill(J.shape, g, body);
     ctx.save(); ctx.beginPath(); add(J.shape, inner); ctx.clip(); lay(tex.front, 470, 1234); fill(J.folds, "rgba(5,7,26,0.36)", inner); ctx.restore();
     ctx.setLineDash([7, 5]); line(J.hem, "rgba(196,210,255,0.4)", 1.6, inner); ctx.setLineDash([]);
@@ -633,7 +675,11 @@
     line(J.bones, "#ee9a6b", 3, body);
     headSpace(); ctx.translate(8 - v.yaw * 6, 27 + v.pitch * 4); fill(A.face, SHADE, jaw);
     ctx.restore();
-    fill(J.collar, "#2a3a78", body); line(J.collarEdge, "#0e1233", 3, body);
+    collar();
+  }
+  function collar() {
+    const back = view === "back";
+    fill(back ? J.backCollar : J.collar, "#2a3a78", body); line(back ? J.backCollarEdge : J.collarEdge, "#0e1233", 3, body);
   }
   function kitArm(j) {
     makeKit();
@@ -666,9 +712,9 @@
     ctx.fillStyle = "#1a2256"; ctx.fillRect(-60, -64, 62, 128); ctx.scale(len / 190, 1); ctx.drawImage(j.left ? tex.armL : tex.armR, 0, -64, ARM.w, ARM.h);
     ctx.restore();
     // the front panel runs over the inside of the shoulder
-    ctx.save(); ctx.beginPath(); add(j.left ? J.shoulderL : J.shoulderR, inner); ctx.clip(); lay(tex.front, 518, 760); ctx.restore();
+    ctx.save(); ctx.beginPath(); add(j.left ? J.shoulderL : J.shoulderR, inner); ctx.clip(); lay(view === "back" ? tex.back : tex.front, 518, 760); ctx.restore();
     line(j.left ? J.seamL : J.seamR, "rgba(8,11,36,0.8)", 2.6, inner);
-    fill(J.collar, "#2a3a78", body); line(J.collarEdge, "#0e1233", 3, body);
+    collar();
     if (folded) skin(fore);
     if (folded) { // crease inside the elbow
       const a = Math.atan2(su - Math.sin(f), cu - Math.cos(f)) + Math.PI;
@@ -766,6 +812,39 @@
     wx = x + v.yaw * (4 + 5 * t) + (v.hairX * 9 + sway + gust) * k + (x - 512) * Math.abs(wind) * 0.035 * k;
     wy = y + v.pitch * 6 * t + v.hairY * 7 * k * (0.5 + out) - Math.abs(wind) * 9 * k * out;
   };
+  /* the head looking back over his shoulder: the same face, slid round the skull */
+  const around = (x) => { const u = (x - 512) / 190; return x + 46 * (u < 0 ? Math.max(0, 1 - u * u) : Math.pow(Math.max(0, 1 - u), 2)); };
+  const hairTurn = (x, y) => { hairWarp(x, y); wx = around(wx); };
+  const faceTurn = (x, y) => { jaw(x, y); wx += 10 + 15 * smooth((y - 250) / 200); };
+  function slide(cx, dx, sx, draw) { ctx.save(); ctx.translate(cx + dx, 0); ctx.scale(sx, 1); ctx.translate(-cx, 0); draw(); ctx.restore(); }
+  function drawHeadBack() {
+    const since = now - blinkAt, bl = since < 130 * blinks + 40 ? Math.sin(clamp((since % 150) / 140) * Math.PI) : 0;
+    const lids = v.eye * (1 - v.happy * 0.96) * (1 - bl), lift = v.brow * 1.1;
+    ctx.save();
+    headSpace(); ctx.translate(8, 8);
+    fill(J.nape, "#1f1d2d", hairWarp); fill(J.napeRim, "#1c7dfb", hairWarp);
+    traced([RIG.hair[0]], hairWarp); // the back of the head
+    ctx.lineCap = "round"; line(J.napeLocks, "#14131f", 7, hairWarp);
+    fill(A.face, SKIN, faceTurn);
+    ctx.save(); ctx.beginPath(); add(A.face, faceTurn); ctx.clip(); ctx.translate(2.5, 5); traced([[SHADE, RIG.hair[0][1]]], hairTurn); ctx.restore();
+    ctx.save(); ctx.translate(24 - v.yaw * 5, 2); fill(A.ear, SKIN); fill(A.earIn, "#e9865b"); ctx.restore();
+    part(0.6, () => {
+      slide(450, 33, 0.98, () => { ctx.translate(0, -lift); fill(A.brow, "#191826"); });
+      slide(576, 18, 0.78, () => { ctx.translate(0, -lift - v.browR * 1.1); fill(A.browR, "#191826"); });
+      slide(461, 33, 0.97, () => eye(461, lids, false));
+      slide(565, 21, 0.8, () => eye(565, lids * (1 - v.wink), true));
+    });
+    part(0.8, () => slide(513, 40, 0.88, () => { ctx.lineCap = "round"; line(A.noseWing, "#ee9468", 2.2); fill(A.noseShade, SHADE); line(A.nostril, "#33201f", 2.3); }));
+    part(0.7, () => slide(514, 33, 0.88, mouth));
+    traced(RIG.hair, hairTurn);
+    part(0.68, () => {
+      const lens = (path, cx, dx, sx) => { slide(cx, dx, sx, () => { ctx.save(); ctx.translate(2, 3.4); line(path, "rgba(226,122,80,0.55)", 2.6); ctx.restore(); line(path, INK, 3.2); }); };
+      lens(A.lens, 458, 33, 0.97); lens(A.lensR, 568, 20, 0.78);
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(530, 298); ctx.quadraticCurveTo(543, 288, 556, 298); ctx.stroke();
+      ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(452, 298); ctx.lineTo(424, 292); ctx.stroke();
+    });
+    ctx.restore();
+  }
   let capImg = null;
   function drawHead() {
     const since = now - blinkAt, bl = since < 130 * blinks + 40 ? Math.sin(clamp((since % 150) / 140) * Math.PI) : 0;
@@ -831,7 +910,7 @@
     if (name === wear && !fx) return false;
     if (fx && !fx.swapped) return false;
     if (name === "kit") makeKit();
-    if (calm() || !started) { wear = name; specks = []; dust = []; draw(); return true; }
+    if (calm() || !started) { wear = name; keepFront = name === "suit"; specks = []; dust = []; turnTo(true); draw(); return true; }
     const puffs = [], bubbles = [], stars = [];
     for (let row = 0; row < 8; row++) for (let i = 0; i < 6; i++) { // rows of puffs, wide enough to hide elbows
       const y = 566 + row * 122 + rnd(-22, 22), wide = 236 + Math.sin(clamp(row / 7) * Math.PI) * 96, x = 512 + (i / 5 * 2 - 1) * wide + rnd(-20, 20);
@@ -857,13 +936,13 @@
   function stepFx(dt) {
     if (fx) {
       fx.t += dt;
-      if (!fx.swapped && fx.t >= SWAP) { fx.swapped = true; wear = fx.to; wearers.forEach((fn) => fn(wear)); }
+      if (!fx.swapped && fx.t >= SWAP) { fx.swapped = true; wear = worn = fx.to; wearers.forEach((fn) => fn(wear)); }
       if (!fx.popped && fx.t >= BURST) {
         fx.popped = true;
         for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), q = rnd(120, 460); puffDust(512 + Math.cos(a) * rnd(60, 230), 860 + Math.sin(a) * rnd(60, 280), 1, Math.cos(a) * q, Math.sin(a) * q - 60, 30, i % 4 === 0); }
         settle();
       }
-      if (fx.t > 4.2) fx = null;
+      if (fx.t > 4.2) { fx = null; keepFront = wear === "suit"; } // in the jersey he turns his back again
     }
     for (const d of dust) { // drag, a lazy fall, a little swirl
       d.life += dt; const k = Math.exp(-dt * (d.big ? 3.4 : 2.3));
@@ -947,6 +1026,47 @@
   }
   const wearers = new Set();
 
+  /* ---------- turning round ----------
+     A quick pirouette: the figure narrows to its edge and comes back as the other side.
+     One and a half turns, so a change of clothes can hide in the first or last edge. */
+  const SPIN = 0.86;
+  let spin = null, keepFront = false, glints = [];
+  const wanted = () => (base.view === "back" && !keepFront && !fx ? { view: "back", worn: "kit" } : { view: "front", worn: fx ? worn : wear });
+  function turnTo(instant) {
+    const w = wanted();
+    if (w.view === view && w.worn === worn) return;
+    if (instant || calm() || w.view === view) { view = w.view; worn = w.worn; return; }
+    if (spin) return;
+    spin = { t: 0, edge: 0, to: w };
+    if (w.worn !== worn || w.view === "back") for (let i = 0; i < 16; i++) glints.push({ x: 512 + rnd(-360, 360), y: rnd(330, 1080), r: rnd(14, 38), t: -rnd(0.12, 0.8), life: rnd(0.4, 0.75), c: ["#fff", "#daff3e", "#d84bd6", "#7cc6ff"][i % 4] });
+    vel.hop += 430;
+  }
+  function stepSpin(dt) {
+    for (const q of glints) q.t += dt / q.life;
+    glints = glints.filter((q) => q.t < 1);
+    if (!spin) { turnTo(); return; }
+    spin.t = Math.min(1, spin.t + dt / SPIN);
+    const edge = Math.floor(angle() / Math.PI + 0.5);
+    while (spin.edge < edge) {
+      spin.edge++;
+      view = view === "front" ? "back" : "front";
+      if (view === "back") worn = "kit"; else if (spin.edge === 3) worn = spin.to.worn;
+    }
+    if (spin.t >= 1) { spin = null; vel.hairX += 16; vel.lean += 2.2; vel.roll += 30; turnTo(); }
+  }
+  function angle() { const t = spin.t; return 3 * Math.PI * (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2); }
+  function drawSpin() {
+    if (spin) { // streaks wrap round him
+      ctx.lineCap = "round"; const a = angle();
+      for (const [y, w, off, c] of [[640, 270, 0, "#fff"], [800, 300, 2.1, "#d84bd6"], [960, 290, 4.2, "#7cc6ff"], [1110, 250, 1.2, "#fff"]]) {
+        ctx.globalAlpha = Math.sin(spin.t * Math.PI) * 0.75; ctx.strokeStyle = c; ctx.lineWidth = 6;
+        const s = (a * 1.15 + off) % (Math.PI * 2); ctx.beginPath(); ctx.ellipse(512, y, w, 40, 0, s, s + 1.5); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    for (const q of glints) if (q.t > 0) { ctx.beginPath(); star(q.x, q.y, q.r * Math.sin(q.t * Math.PI), q.t); ctx.fillStyle = q.c; ctx.fill(); }
+  }
+
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -954,11 +1074,13 @@
     ctx.lineJoin = "round"; ctx.lineCap = "butt";
     // jump: squash and stretch about the feet
     ctx.translate(512, 1536); ctx.scale(1 + v.squash * 0.6 - v.hop * 0.00012, 1 - v.squash + v.hop * 0.0002); ctx.translate(-512, -1536 - v.hop);
+    ctx.save();
+    if (spin) { ctx.translate(512, 0); ctx.scale(Math.max(0.05, Math.abs(Math.cos(angle()))), 1); ctx.translate(-512, 0); }
     br = alive * Math.sin(T * 1.75);
     const l = solve("L"), r = solve("R");
-    const kitted = wear === "kit", sleeve = kitted ? kitArm : drawSleeve;
+    const kitted = worn === "kit", sleeve = kitted ? kitArm : drawSleeve;
     if (kitted) kitBody(); else drawBody();
-    drawHead();
+    if (view === "back") drawHeadBack(); else drawHead();
     // arms last; when crossed, his left hand rests on top of the other sleeve
     const top = r.hand.shape === "arm";
     sleeve(r);
@@ -966,6 +1088,8 @@
     // hand first would hide under the cuff's own sleeve, so: sleeve, then hand and cuff
     sleeve(l); drawHand(l);
     if (top) drawHand(r);
+    ctx.restore();
+    if (spin || glints.length) drawSpin();
     if (fx || dust.length || specks.length) drawFx();
     if (visibleTo > 1290) { // no hard edge at the knees
       ctx.setTransform(k, 0, 0, k, -BOX.x * k, -BOX.y * k);
@@ -984,7 +1108,7 @@
   function frame(ts) {
     raf = 0;
     now = performance.now();
-    const magic = fx || dust.length || specks.length, busy = now < awakeUntil || over || magic;
+    const magic = fx || dust.length || specks.length || spin || glints.length, busy = now < awakeUntil || over || magic;
     // idle, or only dimly visible behind phone content: draw every other frame
     if ((!busy || (!onScreen() && !magic)) && ts - lastDraw < 30) { raf = requestAnimationFrame(frame); return; }
     const dt = lastTs ? clamp((ts - lastTs) / 1000, 0.001, 0.05) : 0.016;
@@ -1006,6 +1130,8 @@
     if (nextR && Math.abs(to.rf - v.rf) < Math.max(26, Math.abs(vel.rf) * 0.2)) { handR = nextR; nextR = null; v.popR = 0.8; vel.popR = 2; }
     const energy = stepSprings(dt);
     if (magic) stepFx(dt);
+    stepSpin(dt);
+    if (v.zoom !== zoomed) place();
     draw();
     cost = cost * 0.9 + (performance.now() - now) * 0.1;
     if (energy > 0.05 || v.wave > 0.02) awakeUntil = Math.max(awakeUntil, now + 120);
@@ -1014,15 +1140,16 @@
 
   /* ---------- camera: the canvas itself moves on the compositor, no redraw ---------- */
   const BOX = { x: -30, y: -110, w: 1084, h: 1646 };
-  let W = 1, H = 1, cover = 1, zBase = 1, k = 1, visibleTo = 1536, progress = 0, camX = 0, camY = 0;
+  let W = 1, H = 1, cover = 1, zBase = 1, k = 1, visibleTo = 1536, progress = 0, camX = 0, camY = 0, zoomed = 1;
   const stage = $("stage");
   const zoomAt = (p) => Math.min(0.84 + 0.055 * smooth(p), W / H * 900 / 895);
   function place() {
     const aspect = W / H, z = zoomAt(progress), s = cover * z;
     const fy = 541 + 13 * smooth(progress) + 118 * (1 - smooth((aspect - 0.55) / 0.45));
-    const x = W / 2 + s * (430 + 0.74 * BOX.x - 800) + camX, y = H / 2 + s * (158 + 0.74 * BOX.y - fy) + camY;
-    canvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(z / zBase).toFixed(4)})`;
-    head.x = x + s * 0.74 * (512 - BOX.x); head.y = y + s * 0.74 * (300 - BOX.y); head.r = s * 0.74 * 200;
+    const q = zoomed = v.zoom; // a scene can step closer, about the middle of his chest
+    const x = W / 2 + s * q * (430 + 0.74 * BOX.x - 800) + camX, y = H / 2 + s * (158 + 0.74 * 520 - fy) + s * q * 0.74 * (BOX.y - 520) + camY;
+    canvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(z / zBase * q).toFixed(4)})`;
+    head.x = x + s * q * 0.74 * (512 - BOX.x); head.y = y + s * q * 0.74 * (300 - BOX.y); head.r = s * q * 0.74 * 200;
     return y;
   }
   const head = { x: 0, y: 0, r: 1 };
@@ -1032,7 +1159,7 @@
     W = w; H = h;
     cover = Math.max(W / 1600, H / 900);
     zBase = zoomAt(1);
-    const y = place(), scale = cover * zBase * 0.74, dpr = Math.min(devicePixelRatio || 1, 2);
+    const y = place(), scale = cover * zBase * 0.74, dpr = Math.min(devicePixelRatio || 1, W < 900 ? 2.6 : 2); // phones zoom in on him, so a little finer
     // only as tall as the part that can be on screen
     const cssH = Math.min(BOX.h * scale, H - y + 70), cssW = BOX.w * scale;
     k = scale * dpr;
@@ -1046,7 +1173,8 @@
   let tops = [], want = "hero", sectionTimer = 0;
   function setSection(id) {
     if (!SCENES[id] || id === section) return;
-    section = id; base = SCENES[id];
+    section = id; base = SCENES[id]; keepFront = false;
+    if (base.view === "back") makeKit();
     clearTimeout(actTimer); over = null; // acts give way at once; the springs carry on from here
     if (id === "education" && !capImg) { capImg = new Image(); capImg.onload = () => wake(); capImg.src = "assets/props/gradcap.webp"; }
     touchedAt = Math.max(touchedAt, performance.now() - 14000);
@@ -1096,6 +1224,7 @@
     aim();
     for (const key of KEYS) v[key] = to[key]; // begin settled
     handL = L[base.l]; handR = R[base.r]; nextL = nextR = null;
+    worn = wear; turnTo(true);
     draw();
     canvas.classList.add("is-on");
     addEventListener("load", measure);
@@ -1108,6 +1237,9 @@
       touchedAt = performance.now();
     });
     planIdle(); planBlink(); wake();
+    // paint the jersey's print while nothing is happening, so the first turn doesn't stutter
+    const early = () => { if (!tex) makeKit(); };
+    addEventListener("load", () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(early, { timeout: 4000 }) : early()), 1800), { once: true });
     if (section === "hero") setTimeout(() => section === "hero" && act("hello"), 700);
     listeners.forEach((fn) => fn(section));
   }
@@ -1116,14 +1248,14 @@
     start, scroll, pointer, measure, play: (name) => act(name, true), onScene: (fn) => listeners.add(fn),
     // clothes: Toon.wear("kit") puts the jersey on with the cloud, Toon.wear("suit") takes it off
     wear: (name) => change(name), get outfit() { return fx && !fx.swapped ? fx.to : wear; }, onWear: (fn) => wearers.add(fn),
-    _wear: (name) => { wear = name; draw(); },
+    _wear: (name) => { wear = worn = name; draw(); },
     _go: (id) => { clearTimeout(sectionTimer); want = id; setSection(id); },
     _freeze: (id, name) => { // for still checks: settle in a pose without animation
-      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); base = SCENES[id]; section = id; over = name || null; aim();
+      clearTimeout(actTimer); clearTimeout(idleTimer); clearTimeout(blinkTimer); base = SCENES[id]; section = id; over = name || null; aim(); spin = null; glints = []; turnTo(true);
       for (const key of KEYS) { v[key] = to[key]; vel[key] = 0; }
       const s = { ...base, ...(over || {}) }; handL = L[s.l]; handR = R[s.r]; nextL = nextR = null; v.popL = v.popR = 1;
       cancelAnimationFrame(raf); raf = 0; draw();
     },
-    _state: () => ({ section, over, fx: !!fx, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
+    _state: () => ({ section, over, fx: !!fx, view, worn, spinning: !!spin, dust: dust.length + specks.length, busy: !!raf, alive: +alive.toFixed(2), cost: +cost.toFixed(2), px: [canvas.width, canvas.height], v }),
   };
 })();

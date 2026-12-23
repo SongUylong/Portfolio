@@ -20,14 +20,14 @@
     // highlight the current section in the desktop nav and the phone dock
     const navLinks = Array.from(document.querySelectorAll(".site-nav a, .dock a"));
     const ids = [...new Set(navLinks.map((l) => l.getAttribute("href")))];
-    const sections = ["#hero", ...ids].map((id) => document.querySelector(id)).filter(Boolean);
+    const sections = ["#hero", "#player", ...ids].map((id) => document.querySelector(id)).filter(Boolean);
     if (sections.length) {
       const navObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const id = `#${entry.target.id}`;
-            if (id === "#hero") Motion.moveNav(null);
+            if (id === "#hero" || id === "#player") Motion.moveNav(null);
             navLinks.forEach((link) => {
               const active = link.getAttribute("href") === id;
               link.classList.toggle("is-active", active);

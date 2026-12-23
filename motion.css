@@ -156,6 +156,22 @@ html.is-still .prop img { animation-play-state: paused !important; }
 
 .hero::before { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 
+/* ---------- number 24: he turns his back, nothing in the way ---------- */
+.player { min-height: 112vh; min-height: 112svh; display: flex; align-items: center; pointer-events: none; }
+.player-tag { width: min(100%, 330px); }
+.player-tag .section-heading { max-width: none; }
+.player-tag .section-copy { margin-top: 4px; font-weight: 600; color: var(--ink); }
+.motion .player-tag.reveal.is-in { animation: none; }
+.motion .player-tag.is-in .section-copy { animation: rise 0.9s var(--soft) 0.32s backwards; }
+@media (max-width: 899px) {
+  .player { align-items: flex-end; padding-bottom: calc(12svh + 104px + env(safe-area-inset-bottom)); }
+  .player-tag { width: 100%; text-align: center; }
+  .player-tag .eyebrow { justify-content: center; }
+  .player-tag .section-copy { margin-inline: auto; }
+  .player::before { content: ""; position: absolute; inset: auto 0 calc(12svh + 30px) 0; height: 330px; background: linear-gradient(180deg, transparent, rgba(var(--surf), 0.86) 55%, transparent); }
+  .player-tag { position: relative; }
+}
+
 /* ---------- crossing ribbons ---------- */
 .ribbons { position: relative; z-index: 1; height: clamp(190px, 24vw, 300px); overflow: clip; overflow-clip-margin: 0px; }
 .ribbon { position: absolute; left: -4vw; right: -4vw; top: 50%; }

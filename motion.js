@@ -129,6 +129,8 @@
   let turnY = scrollY;
 
   /* backdrop: camera, dimming, glow, props, progress line */
+  const player = $("player");
+  let shownTop = 0, shownEnd = 0; // the stretch after the hero where he turns his back and nothing covers him
   const dim = $("contentDim"), beam = $("scrollBeam"), props = $("props"), glows = all(".glow");
   let lastDim = -1, isPast = false, spotUntil = 0;
   // Bring the figure forward for a moment, e.g. while he changes clothes behind phone content.
@@ -140,13 +142,17 @@
   }
   drivers.push({
     live: true,
+    measure() { shownTop = player ? topOf(player) : S.H; shownEnd = shownTop + (player ? player.offsetHeight : 0); },
     step() {
       const m = on() ? 1 : 0, small = S.W < 900, p = clamp(S.smoothY / S.max);
       beam.style.transform = `scaleX(${clamp(S.y / S.max).toFixed(4)})`;
       const light = root.dataset.theme === "light", most = light ? (S.W >= 1440 ? 0.8 : 1) : S.W >= 1440 ? 0.42 : S.W >= 900 ? 0.55 : 0.84;
-      const d = +(clamp((S.y - S.H * 0.55) / (S.H * 0.6)) * most * (performance.now() < spotUntil ? 0.35 : 1)).toFixed(3);
+      // on phones the end of the hero lies over him; then he is clear until the first cards arrive
+      const early = small ? Math.min(clamp((S.y - S.H * 0.55) / (S.H * 0.3)), clamp((shownTop - S.H * 0.42 - S.y) / (S.H * 0.25))) : 0;
+      const late = clamp((S.y - shownEnd + S.H * (player ? 0.5 : 0.45)) / (S.H * 0.5));
+      const d = +(Math.max(early, late) * most * (performance.now() < spotUntil ? 0.35 : 1)).toFixed(3);
       if (d !== lastDim) { dim.style.opacity = d; lastDim = d; }
-      const past = S.y > S.H * 1.05;
+      const past = S.y > shownEnd - S.H * 0.1;
       if (past !== isPast) { isPast = past; root.classList.toggle("past-hero", past); }
       tuck(S.y);
       if (toon) toon.scroll(p, S.speed * m, -S.mx * 12 * m, -S.my * 7 * m, S.y);
@@ -155,7 +161,7 @@
         for (const g of glows) g.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
         const drag = clamp(S.speed / 2600, -1, 1) * -26;
         for (const q of propList) if (q.on) q.el.style.transform =
-          `translate3d(${(q.x + S.mx * -34 * q.z).toFixed(1)}px,${(q.y + (S.my * -24 + drag) * q.z - (small ? S.y * 0.35 * q.z : 0)).toFixed(1)}px,0)`;
+          `translate3d(${(q.x + S.mx * -34 * q.z).toFixed(1)}px,${(q.y + (S.my * -24 + drag) * q.z - (small ? (S.y - q.from) * 0.35 * q.z : 0)).toFixed(1)}px,0)`;
       }
       return false;
     },
@@ -319,6 +325,7 @@
   // [name, x%, y%, size, tilt, depth]; wide screens, then phones (hero only)
   const SCENES = {
     hero: [["laptop", 80, 27, 205, 6, 0.9], ["rocket", 92, 15, 104, 0, 1.5], ["coffee", 65, 21, 74, 8, 1.2], ["pencil", 40.5, 17, 92, 0, 1.4]],
+    player: [["paddle", 18, 26, 156, 0, 0.9], ["ball", 80, 24, 150, 0, 1.4], ["medal", 86, 62, 92, 8, 1.2]],
     experience: [["briefcase", 15, 74, 196, -7, 0.9], ["coffee", 31, 60, 74, 10, 1.4], ["chat", 37, 22, 116, -6, 1.2]],
     skills: [["gear", 14, 72, 190, 0, 0.9], ["database", 30, 62, 104, 8, 1.3], ["terminal", 36, 21, 148, -8, 1.2]],
     work: [["phone", 86, 20, 78, 10, 1.2], ["laptop", 73, 19, 168, -4, 0.9]],
@@ -327,8 +334,8 @@
     education: [["books", 15, 75, 204, 4, 0.9], ["globe", 32, 60, 110, 0, 1.3]],
     contact: [["envelope", 14, 85, 166, -8, 0.9]],
   };
-  const SMALL = { hero: [["laptop", 17, 23, 86, -8, 0.9], ["rocket", 84, 17, 76, 0, 1.4], ["pencil", 86, 36, 54, 0, 1.2]] };
-  const GLOW = { hero: "a", experience: "b", skills: "c", work: "a", posters: "c", highlights: "a", education: "b", contact: "a" };
+  const SMALL = { hero: [["laptop", 17, 23, 86, -8, 0.9], ["rocket", 84, 17, 76, 0, 1.4], ["pencil", 86, 36, 54, 0, 1.2]], player: [["paddle", 16, 21, 92, 0, 0.8], ["ball", 85, 17, 84, 0, 1.2]] };
+  const GLOW = { hero: "a", player: "c", experience: "b", skills: "c", work: "a", posters: "c", highlights: "a", education: "b", contact: "a" };
   let propList = [], scene = "hero", ready = false;
   function buildProps() {
     const small = S.W < 900, H = props.offsetHeight, u = small ? clamp(S.W / 390, 0.85, 1.7) : clamp(S.W / 1440, 0.72, 1.3) * clamp(S.H / 860, 0.74, 1);
@@ -337,7 +344,7 @@
       const el = document.createElement("div"), span = document.createElement("span"), img = new Image(), w = size * u;
       el.className = "prop"; el.style.width = `${w}px`;
       el.style.setProperty("--i", i); el.style.setProperty("--r", `${tilt}deg`); el.style.setProperty("--t", `${(3.6 + (i * 1.3) % 2.4).toFixed(1)}s`);
-      const q = { el, img, id, src: `assets/props/${name}.webp`, x: S.W * x / 100 - w / 2, y: H * y / 100 - w * 0.42, z, on: false };
+      const q = { el, img, id, src: `assets/props/${name}.webp`, x: S.W * x / 100 - w / 2, y: H * y / 100 - w * 0.42, z, from: id === "player" ? shownTop : 0, on: false };
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0)`;
       img.alt = ""; img.decoding = "async"; span.append(img); el.append(span); props.append(el); propList.push(q);
     });
