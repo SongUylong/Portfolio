@@ -1,98 +1,9 @@
+/* Page behaviour: navigation, clock, the detail sheet and poster viewer, theme.
+   Everything that only moves lives in motion.js; this file calls it through Motion. */
 (() => {
-  // Scroll position sets a target progress; a damped rAF loop eases toward it, then stops
-  // (no work while the page is still). The cartoon itself lives in toon.js.
-  const DAMPING = 6;
-
   const $ = (id) => document.getElementById(id);
-  const toon = window.Toon || null;
-  const scrollBeam = $("scrollBeam");
-  const marquee = $("marqueeTrack");
-  const marquee2 = $("marqueeTrack2");
-  const dim = $("contentDim");
-
-  let target = 0, current = 0, rafId = null, lastTs = 0, lastKey = "";
-  // scroll speed (0..1): wind in the hair and drawstrings
-  let gust = 0;
-
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-
-  function render(p) {
-    const key = p.toFixed(4) + gust.toFixed(3);
-    if (key === lastKey) return;
-    lastKey = key;
-    if (toon) toon.scroll(p, gust);
-    // icon strip slides with scroll; half its width = one full set of icons
-    if (marquee) marquee.style.transform = `translate3d(${(-p * marquee.scrollWidth * 0.5).toFixed(1)}px,0,0)`;
-    if (marquee2) marquee2.style.transform = `translate3d(${((p - 1) * marquee2.scrollWidth * 0.5).toFixed(1)}px,0,0)`;
-  }
-
-  function updateTarget() {
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    target = clamp(window.scrollY / max);
-    if (scrollBeam) scrollBeam.style.transform = `scaleX(${target.toFixed(4)})`;
-    // fade the cartoon back once the hero is passed; wide screens keep more of it
-    if (dim) {
-      const max = document.documentElement.dataset.theme === "light" ? 1 : window.innerWidth >= 1440 ? 0.55 : 0.8;
-      const past = clamp((window.scrollY - window.innerHeight * 0.55) / (window.innerHeight * 0.6));
-      dim.style.opacity = (past * max).toFixed(3);
-    }
-    // pause hair/wind animation once the hero is well out of view (saves battery)
-    document.documentElement.classList.toggle("toon-off", window.scrollY > window.innerHeight * 1.1);
-  }
-
-  function tick(ts) {
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-    lastTs = ts;
-    current += (target - current) * (1 - Math.exp(-DAMPING * dt));
-    if (Math.abs(target - current) < 0.0004) current = target;
-    gust = clamp(Math.abs(target - current) * 18);
-    render(current);
-    if (current !== target) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = null;
-      lastTs = 0;
-    }
-  }
-
-  function schedule() {
-    if (rafId === null) rafId = requestAnimationFrame(tick);
-  }
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Headings decode from random glyphs once, the first time they appear.
-  function scramble(el) {
-    const glyphs = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&<>/";
-    const nodes = [];
-    const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? nodes.push([c, c.textContent]) : walk(c)));
-    walk(el);
-    const start = performance.now(), dur = 650;
-    function step(now) {
-      const t = Math.min(1, (now - start) / dur);
-      nodes.forEach(([node, text]) => {
-        const keep = Math.floor(text.length * t);
-        node.textContent = text.slice(0, keep) + text.slice(keep).replace(/\S/g, () => glyphs[(Math.random() * glyphs.length) | 0]);
-      });
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  // Stat numbers count up once.
-  function countUp(el) {
-    const to = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0;
-    const pre = el.dataset.prefix || "", suf = el.dataset.suffix || "";
-    const start = performance.now(), dur = 1100;
-    function step(now) {
-      const t = Math.min(1, (now - start) / dur);
-      const v = to * (1 - Math.pow(1 - t, 3));
-      el.textContent = pre + v.toFixed(dec) + suf;
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
+  const Motion = window.Motion;
+  const calm = () => !Motion.on();
 
   // Phnom Penh clock, refreshed each minute while the tab is visible.
   function startClock() {
@@ -106,43 +17,28 @@
   }
 
   function initUI() {
-    const io = "IntersectionObserver" in window;
-    const revealElements = document.querySelectorAll(".reveal");
-    if (io && !reduceMotion) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const el = entry.target;
-            el.classList.add("is-visible");
-            el.querySelectorAll("[data-scramble]").forEach(scramble);
-            el.querySelectorAll("[data-count]").forEach(countUp);
-            observer.unobserve(el);
-          });
-        },
-        { threshold: 0, rootMargin: "0px 0px -8% 0px" }
-      );
-      revealElements.forEach((el) => observer.observe(el));
-    } else {
-      revealElements.forEach((el) => el.classList.add("is-visible"));
-    }
-
     // highlight the current section in the desktop nav and the phone dock
     const navLinks = Array.from(document.querySelectorAll(".site-nav a, .dock a"));
     const ids = [...new Set(navLinks.map((l) => l.getAttribute("href")))];
-    const sections = ids.map((id) => document.querySelector(id)).filter(Boolean);
-    if (io && sections.length) {
+    const sections = ["#hero", ...ids].map((id) => document.querySelector(id)).filter(Boolean);
+    if (sections.length) {
       const navObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const id = `#${entry.target.id}`;
-            navLinks.forEach((link) => link.classList.toggle("is-active", link.getAttribute("href") === id));
+            if (id === "#hero") Motion.moveNav(null);
+            navLinks.forEach((link) => {
+              const active = link.getAttribute("href") === id;
+              link.classList.toggle("is-active", active);
+              if (active) { link.setAttribute("aria-current", "true"); Motion.moveNav(link); } else link.removeAttribute("aria-current");
+            });
           });
         },
         { threshold: 0, rootMargin: "-45% 0px -50% 0px" }
       );
       sections.forEach((section) => navObserver.observe(section));
+      addEventListener("resize", () => navLinks.filter((l) => l.classList.contains("is-active")).forEach(Motion.moveNav), { passive: true });
     }
 
     startClock();
@@ -157,11 +53,33 @@
     document.body.append(sheet);
     let lastFocus = null, closeTimer = null;
 
-    function open(id) {
+    let origin = null; // the picture on the page that the open viewer grew out of
+
+    function open(id, from) {
       const tpl = document.getElementById(id);
       if (!tpl) return;
-      show(tpl.content.cloneNode(true), 0, false);
-      sheet.classList.toggle("is-cv", id === "cv-view");
+      const frag = tpl.content.cloneNode(true);
+      grow(from, () => {
+        show(frag, 0, false, null, from);
+        sheet.classList.toggle("is-cv", id === "cv-view");
+      });
+    }
+
+    // The clicked picture travels into the viewer, and back on close, where the browser can do it.
+    const visible = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 60 && r.top < innerHeight - 20 && r.right > 0 && r.left < innerWidth; };
+    const slide = () => { const g = content.querySelector(".sheet-gallery"); return g ? g.children[Math.round(g.scrollLeft / Math.max(1, g.clientWidth))] : null; };
+    function grow(from, change) {
+      origin = from || null;
+      if (calm() || !document.startViewTransition || !visible(from)) { sheet.classList.remove("is-swap"); change(); return; }
+      sheet.classList.add("is-swap");
+      from.style.viewTransitionName = "shot";
+      let to = null;
+      document.startViewTransition(() => {
+        from.style.viewTransitionName = "";
+        change();
+        to = slide();
+        if (to) to.style.viewTransitionName = "shot";
+      }).finished.finally(() => { from.style.viewTransitionName = ""; if (to) to.style.viewTransitionName = ""; });
     }
 
     // posters: lightbox over the tiles the current filter shows, starting at the clicked one
@@ -184,14 +102,18 @@
       body.className = "sheet-body";
       body.innerHTML = '<span class="badge"></span><h3 class="sheet-title"></h3>';
       frag.append(gallery, body);
-      sheet.classList.remove("is-cv");
-      show(frag, start, true, (i) => {
-        body.querySelector(".badge").textContent = tiles[i].dataset.org;
-        body.querySelector(".sheet-title").textContent = tiles[i].dataset.title;
+      const from = tile.querySelector("img");
+      grow(from, () => {
+        sheet.classList.remove("is-cv");
+        show(frag, start, true, (i) => {
+          body.querySelector(".badge").textContent = tiles[i].dataset.org;
+          body.querySelector(".sheet-title").textContent = tiles[i].dataset.title;
+          origin = tiles[i].querySelector("img");
+        }, from);
       });
     }
 
-    function show(frag, start, poster, onSlide) {
+    function show(frag, start, poster, onSlide, from) {
       clearTimeout(closeTimer);
       sheet.classList.toggle("is-poster", poster);
       content.replaceChildren(frag);
@@ -210,7 +132,7 @@
           const mk = (cls, label, ch, dir) => {
             const b = document.createElement("button");
             b.type = "button"; b.className = `sheet-nav ${cls}`; b.setAttribute("aria-label", label); b.textContent = ch;
-            b.addEventListener("click", () => gallery.scrollBy({ left: dir * gallery.clientWidth, behavior: reduceMotion ? "auto" : "smooth" }));
+            b.addEventListener("click", () => gallery.scrollBy({ left: dir * gallery.clientWidth, behavior: calm() ? "auto" : "smooth" }));
             return b;
           };
           const prev = mk("prev", "Previous image", "‹", -1), next = mk("next", "Next image", "›", 1);
@@ -231,22 +153,40 @@
       lastFocus = document.activeElement;
       sheet.hidden = false;
       document.documentElement.classList.add("sheet-lock");
-      requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("is-open")));
       content.scrollTop = 0;
       const g = content.querySelector(".sheet-gallery");
       if (g) {
-        // jump to the start slide once the sheet has layout
-        requestAnimationFrame(() => { g.scrollLeft = start * g.clientWidth; if (g._sync) g._sync(); });
-        if (!g._sync && onSlide) onSlide(0);
+        g.scrollLeft = start * g.clientWidth; // reading the width lays the sheet out, so the jump holds
+        if (g._sync) g._sync(); else if (onSlide) onSlide(0);
+        // show the picture we already have until the full one is decoded
+        const first = g.children[start];
+        if (from?.currentSrc && first) {
+          const full = first.src, big = new Image();
+          first.src = from.currentSrc;
+          big.src = full;
+          big.decode().then(() => { first.src = full; }, () => { first.src = full; });
+        }
       }
+      sheet.getBoundingClientRect(); // start the opening from the closed state
+      sheet.classList.add("is-open");
       sheet.querySelector(".sheet-close").focus({ preventScroll: true });
     }
 
     function close() {
       if (sheet.hidden) return;
-      sheet.classList.remove("is-open");
+      const shot = slide(), home = origin;
+      const done = () => { sheet.hidden = true; content.replaceChildren(); };
       document.documentElement.classList.remove("sheet-lock");
-      closeTimer = setTimeout(() => { sheet.hidden = true; content.replaceChildren(); }, reduceMotion ? 0 : 320);
+      if (!calm() && document.startViewTransition && shot && visible(home)) {
+        shot.style.viewTransitionName = "shot";
+        document.startViewTransition(() => {
+          sheet.classList.remove("is-open"); done();
+          home.style.viewTransitionName = "shot";
+        }).finished.finally(() => { home.style.viewTransitionName = ""; });
+      } else {
+        sheet.classList.remove("is-open");
+        closeTimer = setTimeout(done, calm() ? 0 : 320);
+      }
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
 
@@ -262,14 +202,14 @@
           t.classList.toggle("is-active", on);
           t.setAttribute("aria-pressed", on);
         });
-        document.querySelectorAll(".poster-tile").forEach((t) => { t.hidden = f !== "all" && t.dataset.org !== f; });
+        Motion.filterWall((t) => f === "all" || t.dataset.org === f);
         return;
       }
       const card = ev.target.closest("[data-detail]");
       // links inside a card keep working as links
       if (!card || (ev.target.closest("a") && !ev.target.closest(".more-btn"))) return;
       ev.preventDefault();
-      open(card.dataset.detail);
+      open(card.dataset.detail, card.querySelector(".thumb img"));
     });
     document.addEventListener("keydown", (ev) => {
       if (sheet.hidden) return;
@@ -296,12 +236,13 @@
       btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
       if (meta) meta.content = t === "light" ? "#f7f3ec" : "#001029";
       try { localStorage.setItem("theme", t); } catch (e) {}
-      updateTarget();
+      Motion.kick();
     };
     apply(document.documentElement.dataset.theme === "light" ? "light" : "dark");
     btn.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-      if (!document.startViewTransition || reduceMotion) return apply(next);
+      if (window.Toon) setTimeout(() => Toon.play("dazzle"), next === "light" ? 250 : 0);
+      if (!document.startViewTransition || calm()) return apply(next);
       const h = window.innerHeight, r = Math.hypot(window.innerWidth, h);
       const vt = document.startViewTransition(() => apply(next));
       vt.ready.then(() => {
@@ -313,17 +254,5 @@
     });
   })();
 
-  window.addEventListener("scroll", () => { updateTarget(); schedule(); }, { passive: true });
-  window.addEventListener("resize", () => { updateTarget(); schedule(); }, { passive: true });
-
   initUI();
-  updateTarget();
-  current = target;
-  render(current);
-  // the cartoon always animates, Reduce Motion or not (see toon.js)
-  if (toon) toon.start();
-  if (!reduceMotion) {
-    const title = document.querySelector(".hero-title");
-    if (title) scramble(title);
-  }
 })();

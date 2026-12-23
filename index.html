@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script>try{var t=localStorage.getItem("theme");if(t==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+  <script>(function(d){var t,m;try{t=localStorage.getItem("theme");m=localStorage.getItem("motion")}catch(e){}
+    if(t==="light")d.dataset.theme="light";
+    // "motion" switches every animation on; the footer switch overrides the system setting
+    if(m?m==="on":!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion")})(document.documentElement)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Song Uylong – Developer</title>
   <link rel="preload" href="assets/fonts/chewy.woff2" as="font" type="font/woff2" crossorigin />
@@ -33,7 +36,8 @@
   <meta name="twitter:description" content="I write the code and design the visuals: web apps, mobile apps, posters and brand work, from Phnom Penh." />
   <meta name="twitter:image" content="https://portfolio.uylonglab.xyz/assets/og.jpg?v=2" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Song Uylong","alternateName":"Uylong Song","url":"https://portfolio.uylonglab.xyz/","image":"https://portfolio.uylonglab.xyz/assets/og.jpg?v=2","jobTitle":"Full-Stack Developer","description":"I write the code and design the visuals: web apps, mobile apps, posters and brand work, from Phnom Penh.","worksFor":{"@type":"Organization","name":"SALATECH PTE LTD","url":"https://sala.co"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Paragon International University"},"address":{"@type":"PostalAddress","addressLocality":"Phnom Penh","addressCountry":"KH"},"knowsAbout":["Full-stack development","Next.js","NestJS","Spring Boot","React","TypeScript","PostgreSQL","RAG","AI agents","UI design"],"sameAs":["https://github.com/SongUylong","https://kh.linkedin.com/in/uylong-song-9683aa2aa"]}</script>
-  <link rel="stylesheet" href="styles.css?v=55" />
+  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="motion.css?v=1" />
 </head>
 <body>
   <svg class="svg-filters" aria-hidden="true">
@@ -67,121 +71,16 @@
       <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
     </defs>
   </svg>
-  <svg id="sequence" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="0.35">
-        <stop offset="0" stop-color="#001029" />
-        <stop offset="0.5" stop-color="#06204a" />
-        <stop offset="1" stop-color="#11305f" />
-      </linearGradient>
-      <radialGradient id="hazeBlue" cx="0.08" cy="0.35" r="0.5">
-        <stop offset="0" stop-color="#2196f3" stop-opacity="0.55" />
-        <stop offset="1" stop-color="#2196f3" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="glowPink" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ff5100" stop-opacity="0.45" />
-        <stop offset="1" stop-color="#ff5100" stop-opacity="0" />
-      </radialGradient>
-      <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#e7b3a6" />
-        <stop offset="0.55" stop-color="#f4c6ad" />
-        <stop offset="1" stop-color="#ffb489" />
-      </linearGradient>
-      <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="0.4">
-        <stop offset="0" stop-color="#0f1d3a" />
-        <stop offset="0.6" stop-color="#140f1c" />
-        <stop offset="1" stop-color="#3a1a10" />
-      </linearGradient>
-      <radialGradient id="lensGrad" cx="0.35" cy="0.3" r="0.8">
-        <stop offset="0" stop-color="#bfe3ff" stop-opacity="0.16" />
-        <stop offset="0.7" stop-color="#8fb8ff" stop-opacity="0.07" />
-        <stop offset="1" stop-color="#ff9a5c" stop-opacity="0.12" />
-      </radialGradient>
-      <clipPath id="lensClip"><circle cx="-44" cy="8" r="34" /><circle cx="44" cy="8" r="34" /></clipPath>
-      <linearGradient id="glintGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#fff" stop-opacity="0" />
-        <stop offset="0.5" stop-color="#fff" stop-opacity="0.55" />
-        <stop offset="1" stop-color="#fff" stop-opacity="0" />
-      </linearGradient>
-      <linearGradient id="jawShade" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#b9707a" stop-opacity="0.38" />
-        <stop offset="1" stop-color="#b9707a" stop-opacity="0" />
-      </linearGradient>
-      <radialGradient id="haloGrad" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ff8a3d" stop-opacity="0.28" />
-        <stop offset="0.6" stop-color="#2196f3" stop-opacity="0.08" />
-        <stop offset="1" stop-color="#2196f3" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="moteGrad" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#fff" stop-opacity="0.9" />
-        <stop offset="1" stop-color="#fff" stop-opacity="0" />
-      </radialGradient>
-
-      <!-- suit cloth: one gradient in torso space, shared by the jacket and both sleeves so they read as one garment.
-           The left sleeve is drawn mirrored, so it gets the same gradient flipped. -->
-      <linearGradient id="suitCloth" gradientUnits="userSpaceOnUse" x1="445" y1="0" x2="1155" y2="0">
-        <stop offset="0" stop-color="#31456d" />
-        <stop offset="0.45" stop-color="#1e2944" />
-        <stop offset="1" stop-color="#312941" />
-      </linearGradient>
-      <linearGradient id="suitClothMirror" gradientUnits="userSpaceOnUse" x1="1155" y1="0" x2="445" y2="0">
-        <stop offset="0" stop-color="#31456d" />
-        <stop offset="0.45" stop-color="#1e2944" />
-        <stop offset="1" stop-color="#312941" />
-      </linearGradient>
-      <linearGradient id="suitShade" gradientUnits="userSpaceOnUse" x1="0" y1="620" x2="0" y2="1120">
-        <stop offset="0" stop-color="#9fc4ff" stop-opacity="0.10" />
-        <stop offset="0.35" stop-color="#9fc4ff" stop-opacity="0" />
-        <stop offset="1" stop-color="#04060c" stop-opacity="0.4" />
-      </linearGradient>
-      <linearGradient id="lapelGrad" gradientUnits="userSpaceOnUse" x1="660" y1="600" x2="800" y2="940">
-        <stop offset="0" stop-color="#2a3b66" />
-        <stop offset="1" stop-color="#18213b" />
-      </linearGradient>
-      <linearGradient id="teeGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f4f6fb" />
-        <stop offset="1" stop-color="#c3cbdc" />
-      </linearGradient>
-      <linearGradient id="tieGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#e2561a" />
-        <stop offset="0.5" stop-color="#ff7a2e" />
-        <stop offset="1" stop-color="#c9460f" />
-      </linearGradient>
-      <path id="suitShape" d="M742 586 C706 603 658 613 613 631 C585 642 571 660 566 687 C568 744 593 792 602 854 C604 923 592 1037 588 1140 L1012 1140 C1008 1037 996 923 998 854 C1007 792 1032 744 1034 687 C1029 660 1015 642 987 631 C942 613 894 603 858 586 Z" />
-      <path id="lapelShape" d="M744 584 L720 604 L702 690 L720 700 L668 744 C690 824 748 902 800 948 L800 936 L752 600 Z" />
-      <!-- hand skin in hand space; the left hand is mirrored, so its gradient is flipped to keep the warm side on the right -->
-      <linearGradient id="handSkinR" gradientUnits="userSpaceOnUse" x1="-40" y1="0" x2="40" y2="0">
-        <stop offset="0" stop-color="#e6ae9f" />
-        <stop offset="0.55" stop-color="#f6c8ae" />
-        <stop offset="1" stop-color="#ffbd96" />
-      </linearGradient>
-      <linearGradient id="handSkinL" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="-40" y2="0">
-        <stop offset="0" stop-color="#e6ae9f" />
-        <stop offset="0.55" stop-color="#f6c8ae" />
-        <stop offset="1" stop-color="#ffbd96" />
-      </linearGradient>
-    </defs>
-
-    <rect width="1600" height="900" fill="url(#bgGrad)" />
-    <rect width="1600" height="900" fill="url(#hazeBlue)" />
-    <circle id="bgGlow" cx="900" cy="380" r="520" fill="url(#glowPink)" />
-
-    <g id="cam">
-     <circle class="halo" cx="800" cy="400" r="330" fill="url(#haloGrad)" />
-     <g class="motes" fill="url(#moteGrad)">
-       <circle cx="560" cy="300" r="7" /><circle cx="1050" cy="250" r="5" /><circle cx="640" cy="560" r="4" />
-       <circle cx="1000" cy="520" r="8" /><circle cx="720" cy="170" r="4" /><circle cx="930" cy="140" r="6" />
-       <circle cx="1110" cy="420" r="4" /><circle cx="500" cy="460" r="5" />
-     </g>
-     <!-- The figure: illustrated frames stacked in place; toon.js shows one at a time. -->
-     <g id="figure" transform="translate(430 158) scale(0.74)">
-       <image data-frame="rest" href="assets/figure/rest.webp" width="1024" height="1536" />
-     </g>
-    </g>
-  </svg>
-  <div class="wind" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <!-- background: colour, grid, the drawn figure (toon.js), then a veil behind dense sections -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="stage-bg"></div>
+    <i class="glow glow-a"></i><i class="glow glow-b"></i><i class="glow glow-c"></i>
+    <div class="ambient-glow"></div>
+    <canvas class="figure" id="figure"></canvas>
+  </div>
+  <div class="wind" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="content-dim" id="contentDim" aria-hidden="true"></div>
+  <div class="props" id="props" aria-hidden="true"></div>
   <div class="scroll-beam" id="scrollBeam" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
@@ -218,7 +117,7 @@
       <span class="hud-corner hud-br" aria-hidden="true"></span>
       <div class="hero-left">
         <p class="kicker"><span class="status-dot" aria-hidden="true"></span>OPEN TO TECH OPPORTUNITIES</p>
-        <h1 class="hero-title"><span>Song</span> <span class="accent">Uylong</span></h1>
+        <h1 class="hero-title" data-split><span class="hw">Song</span> <span class="hw accent">Uylong</span></h1>
         <p class="hero-role">Full-stack developer</p>
         <p class="hero-sub">Based in Phnom Penh. I ship web and mobile apps, and handle tech and design for global youth programs.</p>
         <div class="cta-row">
@@ -247,30 +146,33 @@ song_uylong — full-stack developer
         <dl class="panel readout">
           <div><dt>Location</dt><dd>11.56°N 104.93°E</dd></div>
           <div><dt>Local time</dt><dd id="clock">--:--</dd></div>
-          <div><dt>Shipped</dt><dd>14 projects</dd></div>
+          <div><dt>Shipped</dt><dd><span data-count>14</span> projects</dd></div>
           <div><dt>Coding since</dt><dd>2023</dd></div>
         </dl>
       </div>
       <a href="#work" class="scroll-cue" aria-label="Scroll to work"><span></span>SCROLL</a>
     </section>
 
-    <div class="band-strip" aria-hidden="true">
-      <div class="marquee-track" id="marqueeTrack"><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span></div>
+    <div class="ribbons" id="ribbons" aria-hidden="true">
+      <div class="ribbon ribbon-b"><div class="ribbon-track"><span class="tape-word">Next.js</span><span class="tape-star"></span><span class="tape-word">NestJS</span><span class="tape-star"></span><span class="tape-word">Spring Boot</span><span class="tape-star"></span><span class="tape-word">TypeScript</span><span class="tape-star"></span><span class="tape-word">Supabase</span><span class="tape-star"></span><span class="tape-word">Docker</span><span class="tape-star"></span><span class="tape-word">Figma</span><span class="tape-star"></span><span class="tape-word">Claude Code</span><span class="tape-star"></span><span class="tape-word">Next.js</span><span class="tape-star"></span><span class="tape-word">NestJS</span><span class="tape-star"></span><span class="tape-word">Spring Boot</span><span class="tape-star"></span><span class="tape-word">TypeScript</span><span class="tape-star"></span><span class="tape-word">Supabase</span><span class="tape-star"></span><span class="tape-word">Docker</span><span class="tape-star"></span><span class="tape-word">Figma</span><span class="tape-star"></span><span class="tape-word">Claude Code</span><span class="tape-star"></span><span class="tape-word">Next.js</span><span class="tape-star"></span><span class="tape-word">NestJS</span><span class="tape-star"></span><span class="tape-word">Spring Boot</span><span class="tape-star"></span><span class="tape-word">TypeScript</span><span class="tape-star"></span><span class="tape-word">Supabase</span><span class="tape-star"></span><span class="tape-word">Docker</span><span class="tape-star"></span><span class="tape-word">Figma</span><span class="tape-star"></span><span class="tape-word">Claude Code</span><span class="tape-star"></span><span class="tape-word">Next.js</span><span class="tape-star"></span><span class="tape-word">NestJS</span><span class="tape-star"></span><span class="tape-word">Spring Boot</span><span class="tape-star"></span><span class="tape-word">TypeScript</span><span class="tape-star"></span><span class="tape-word">Supabase</span><span class="tape-star"></span><span class="tape-word">Docker</span><span class="tape-star"></span><span class="tape-word">Figma</span><span class="tape-star"></span><span class="tape-word">Claude Code</span><span class="tape-star"></span></div></div>
+      <div class="ribbon ribbon-a"><div class="ribbon-track"><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span><span class="band-word">Developer</span><span class="band-dot"></span><span class="band-word is-outline">Designer</span><span class="band-dot"></span><span class="band-word">Organizer</span><span class="band-dot"></span><span class="band-word is-outline">Song Uylong</span><span class="band-dot"></span></div></div>
     </div>
 
     <section class="section band" id="experience">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>01</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// professional experience</span>
-        <h2 class="section-heading" data-scramble>Where I<br />work</h2>
+        <img class="head-prop" src="assets/props/briefcase.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// professional experience</span>
+        <h2 class="section-heading" data-split>Where I<br />work</h2>
         <p class="section-copy">Six roles across startups, a university and global youth organizations.</p>
       </div>
       <div class="rail rail-right">
-        <div class="timeline">
+        <div class="timeline" id="timeline">
+          <span class="tl-beam" aria-hidden="true"></span><span class="tl-head" aria-hidden="true"></span>
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-gyldc.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-gyldc-128.avif 128w" sizes="46px" /><img src="assets/img/logo-gyldc.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Project Management (Tech &amp; Operations) <span class="now-tag">NOW</span></h3>
                 <p class="job-org"><a href="https://ungyldc.org" target="_blank" rel="noopener noreferrer">Global Youth Leadership Development Council (GYLDC)</a></p>
@@ -283,7 +185,7 @@ song_uylong — full-stack developer
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-sala.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-sala-128.avif 128w" sizes="46px" /><img src="assets/img/logo-sala.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Full Stack Developer <span class="now-tag">NOW</span></h3>
                 <p class="job-org"><a href="https://sala.co" target="_blank" rel="noopener noreferrer">SALATECH PTE LTD</a></p>
@@ -296,7 +198,7 @@ song_uylong — full-stack developer
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-paragon.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-paragon-128.avif 128w" sizes="46px" /><img src="assets/img/logo-paragon.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Backend Developer &amp; RAG Engineer Intern</h3>
                 <p class="job-org"><a href="https://paragoniu.edu.kh" target="_blank" rel="noopener noreferrer">Paragon International University</a></p>
@@ -309,7 +211,7 @@ song_uylong — full-stack developer
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-osg.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-osg-128.avif 128w" sizes="46px" /><img src="assets/img/logo-osg.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Marketing Executive</h3>
                 <p class="job-org"><a href="https://www.osgyouthalliance.org/" target="_blank" rel="noopener noreferrer">OSG Youth Alliance</a></p>
@@ -322,7 +224,7 @@ song_uylong — full-stack developer
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-origins.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-origins-128.avif 128w" sizes="46px" /><img src="assets/img/logo-origins.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Webapp &amp; Tech Dev Executive Intern</h3>
                 <p class="job-org">Origins Studios</p>
@@ -335,7 +237,7 @@ song_uylong — full-stack developer
           <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/logo-cfc.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo"><picture><source type="image/avif" srcset="assets/img/x/logo-cfc-128.avif 128w" sizes="46px" /><img src="assets/img/logo-cfc.webp" alt="" loading="lazy" decoding="async" /></picture></span>
               <div>
                 <h3>Frontend Developer Intern</h3>
                 <p class="job-org"><a href="https://codeforcambodia.com" target="_blank" rel="noopener noreferrer">CodeForCambodia</a></p>
@@ -352,8 +254,9 @@ song_uylong — full-stack developer
     <section class="section band" id="skills">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>02</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// technical skills</span>
-        <h2 class="section-heading" data-scramble>Full-stack<br />toolkit</h2>
+        <img class="head-prop" src="assets/props/gear.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// technical skills</span>
+        <h2 class="section-heading" data-split>Full-stack<br />toolkit</h2>
         <p class="section-copy">Front end, backend, data, DevOps and AI tooling I use in production.</p>
       </div>
       <div class="rail rail-right">
@@ -380,19 +283,20 @@ song_uylong — full-stack developer
       </div>
     </section>
 
-    <section class="section band" id="work">
+    <section class="section band work" id="work">
+      <div class="work-pin">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>03</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// projects &amp; highlights</span>
-        <h2 class="section-heading" data-scramble>Shipped<br />projects</h2>
+        <img class="head-prop" src="assets/props/rocket.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// projects &amp; highlights</span>
+        <h2 class="section-heading" data-split>Shipped<br />projects</h2>
         <p class="section-copy">Client sites, platforms and products I have built and shipped.</p>
         <div class="mini-stats"><span><svg class="ui-icon" aria-hidden="true"><use href="#i-rocket"/></svg>14 projects</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-phone"/></svg>5K+ downloads</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg>9 live sites</span></div>
       </div>
-      <div class="rail rail-right">
-        <p class="swipe-hint"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg>swipe</p>
-        <div class="snap-track reveal">
+        <div class="rail rail-right">
+          <div class="snap-track" id="workTrack">
         <article class="panel project-card has-detail" data-detail="d-p-site-odyssey">
-          <div class="thumb"><img src="assets/img/p-site-odyssey.webp" alt="Odyssey Global Challenge" loading="lazy" decoding="async" /><span class="thumb-tag">P-01</span></div>
+          <div class="thumb"><span class="thumb-tag">P-01</span><picture><source type="image/avif" srcset="assets/img/x/p-site-odyssey-640.avif 640w, assets/img/x/p-site-odyssey-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-site-odyssey.webp" alt="Odyssey Global Challenge" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-globe"/></svg>LIVE · GSLC / GYLDC</span>
           </div>
@@ -402,7 +306,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://odysseysummit.org/" target="_blank" rel="noopener noreferrer" class="card-link">ODYSSEYSUMMIT.ORG<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-site-odyssey" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-site-gslc2">
-          <div class="thumb"><img src="assets/img/p-site-gslc2.webp" alt="Global SDGs Leadership Center (GSLC) Website" loading="lazy" decoding="async" /><span class="thumb-tag">P-02</span></div>
+          <div class="thumb"><span class="thumb-tag">P-02</span><picture><source type="image/avif" srcset="assets/img/x/p-site-gslc2-640.avif 640w, assets/img/x/p-site-gslc2-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-site-gslc2.webp" alt="Global SDGs Leadership Center (GSLC) Website" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-globe"/></svg>LIVE · MAINTAINED</span>
           </div>
@@ -412,7 +316,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://unsdgleadershipcenter.org/" target="_blank" rel="noopener noreferrer" class="card-link">UNSDGLEADERSHIPCENTER.ORG<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-site-gslc2" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-site-gyldc">
-          <div class="thumb"><img src="assets/img/p-site-gyldc.webp" alt="Global Youth Leadership Development Council (GYLDC) Website" loading="lazy" decoding="async" /><span class="thumb-tag">P-03</span></div>
+          <div class="thumb"><span class="thumb-tag">P-03</span><picture><source type="image/avif" srcset="assets/img/x/p-site-gyldc-640.avif 640w, assets/img/x/p-site-gyldc-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-site-gyldc.webp" alt="Global Youth Leadership Development Council (GYLDC) Website" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-globe"/></svg>LIVE · MAINTAINED</span>
           </div>
@@ -422,7 +326,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://ungyldc.org/" target="_blank" rel="noopener noreferrer" class="card-link">UNGYLDC.ORG<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-site-gyldc" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-site-innohub">
-          <div class="thumb"><img src="assets/img/p-site-innohub.webp" alt="InnoHub" loading="lazy" decoding="async" /><span class="thumb-tag">P-04</span></div>
+          <div class="thumb"><span class="thumb-tag">P-04</span><picture><source type="image/avif" srcset="assets/img/x/p-site-innohub-640.avif 640w, assets/img/x/p-site-innohub-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-site-innohub.webp" alt="InnoHub" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-server"/></svg>LIVE · PLATFORM</span>
           </div>
@@ -432,7 +336,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://innohub.unsdgleadershipcenter.org/" target="_blank" rel="noopener noreferrer" class="card-link">INNOHUB<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-site-innohub" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-cbvh">
-          <div class="thumb"><img src="assets/img/p-cbvh.webp" alt="Cheang Bak Van Hong (CBVH)" loading="lazy" decoding="async" /><span class="thumb-tag">P-05</span></div>
+          <div class="thumb"><span class="thumb-tag">P-05</span><picture><source type="image/avif" srcset="assets/img/x/p-cbvh-640.avif 640w, assets/img/x/p-cbvh-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-cbvh.webp" alt="Cheang Bak Van Hong (CBVH)" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>MONOREPO</span>
           </div>
@@ -442,7 +346,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://cbvh.com.kh/" target="_blank" rel="noopener noreferrer" class="card-link">LIVE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-cbvh" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-amnan-store">
-          <div class="thumb"><img src="assets/img/p-amnan-store.webp" alt="Amnan Preahthor (អំណានព្រះធម៌)" loading="lazy" decoding="async" /><span class="thumb-tag">P-06</span></div>
+          <div class="thumb"><span class="thumb-tag">P-06</span><picture><source type="image/avif" srcset="assets/img/x/p-amnan-store-640.avif 640w, assets/img/x/p-amnan-store-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-amnan-store.webp" alt="Amnan Preahthor (អំណានព្រះធម៌)" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>LIVE APP · 5K+ DOWNLOADS</span>
           </div>
@@ -452,7 +356,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://apps.apple.com/kh/app/amnan-preahthor/id6767218899" target="_blank" rel="noopener noreferrer" class="card-link">APP STORE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-amnan-store" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-o4c">
-          <div class="thumb"><img src="assets/img/p-o4c.webp" alt="Opportunity for Cambodia (O4C)" loading="lazy" decoding="async" /><span class="thumb-tag">P-07</span></div>
+          <div class="thumb"><span class="thumb-tag">P-07</span><picture><source type="image/avif" srcset="assets/img/x/p-o4c-640.avif 640w, assets/img/x/p-o4c-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-o4c.webp" alt="Opportunity for Cambodia (O4C)" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-rocket"/></svg>FEATURED · FOUNDER</span>
           </div>
@@ -462,7 +366,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://opportunityforcambodia.com/" target="_blank" rel="noopener noreferrer" class="card-link">OPPORTUNITYFORCAMBODIA.COM<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-o4c" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-agentic-hud">
-          <div class="thumb"><img src="assets/img/p-agentic-hud.webp" alt="Agentic Coding Pipelines @ Sala.co" loading="lazy" decoding="async" /><span class="thumb-tag">P-08</span></div>
+          <div class="thumb"><span class="thumb-tag">P-08</span><picture><source type="image/avif" srcset="assets/img/x/p-agentic-hud-640.avif 640w, assets/img/x/p-agentic-hud-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-agentic-hud.webp" alt="Agentic Coding Pipelines @ Sala.co" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-bot"/></svg>AI &amp; AUTOMATION</span>
           </div>
@@ -472,7 +376,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://sala.co" target="_blank" rel="noopener noreferrer" class="card-link">SALA.CO<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-agentic-hud" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-jubbly-hud">
-          <div class="thumb"><img src="assets/img/p-jubbly-hud.webp" alt="Smart Occupancy &amp; IoT Energy (Jubbly)" loading="lazy" decoding="async" /><span class="thumb-tag">P-09</span></div>
+          <div class="thumb"><span class="thumb-tag">P-09</span><picture><source type="image/avif" srcset="assets/img/x/p-jubbly-hud-640.avif 640w, assets/img/x/p-jubbly-hud-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-jubbly-hud.webp" alt="Smart Occupancy &amp; IoT Energy (Jubbly)" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cpu"/></svg>BEST PRESENTATION</span>
           </div>
@@ -482,7 +386,7 @@ song_uylong — full-stack developer
           <div class="card-links"><button type="button" class="more-btn" data-detail="d-p-jubbly-hud" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-rccar-hud">
-          <div class="thumb"><img src="assets/img/p-rccar-hud.webp" alt="Origins RC Car &amp; FPV System" loading="lazy" decoding="async" /><span class="thumb-tag">P-10</span></div>
+          <div class="thumb"><span class="thumb-tag">P-10</span><picture><source type="image/avif" srcset="assets/img/x/p-rccar-hud-640.avif 640w, assets/img/x/p-rccar-hud-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-rccar-hud.webp" alt="Origins RC Car &amp; FPV System" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cpu"/></svg>IOT ROBOTICS</span>
           </div>
@@ -492,7 +396,7 @@ song_uylong — full-stack developer
           <div class="card-links"><button type="button" class="more-btn" data-detail="d-p-rccar-hud" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-origins">
-          <div class="thumb"><img src="assets/img/p-origins.webp" alt="Origins Internal System" loading="lazy" decoding="async" /><span class="thumb-tag">P-11</span></div>
+          <div class="thumb"><span class="thumb-tag">P-11</span><picture><source type="image/avif" srcset="assets/img/x/p-origins-640.avif 640w, assets/img/x/p-origins-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-origins.webp" alt="Origins Internal System" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-server"/></svg>INTERNAL TOOL</span>
           </div>
@@ -502,7 +406,7 @@ song_uylong — full-stack developer
           <div class="card-links"><button type="button" class="more-btn" data-detail="d-p-origins" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-smea">
-          <div class="thumb"><img src="assets/img/p-smea.webp" alt="Cambodia SME Alliance" loading="lazy" decoding="async" /><span class="thumb-tag">P-12</span></div>
+          <div class="thumb"><span class="thumb-tag">P-12</span><picture><source type="image/avif" srcset="assets/img/x/p-smea-640.avif 640w, assets/img/x/p-smea-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-smea.webp" alt="Cambodia SME Alliance" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-globe"/></svg>CLIENT SITE</span>
           </div>
@@ -512,7 +416,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://www.cambodiasmealliance.com/" target="_blank" rel="noopener noreferrer" class="card-link">LIVE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-smea" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-echt">
-          <div class="thumb"><img src="assets/img/p-echt.webp" alt="Echtventure" loading="lazy" decoding="async" /><span class="thumb-tag">P-13</span></div>
+          <div class="thumb"><span class="thumb-tag">P-13</span><picture><source type="image/avif" srcset="assets/img/x/p-echt-640.avif 640w, assets/img/x/p-echt-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-echt.webp" alt="Echtventure" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-globe"/></svg>CLIENT SITE</span>
           </div>
@@ -522,7 +426,7 @@ song_uylong — full-stack developer
           <div class="card-links"><a href="https://www.echtventure.com" target="_blank" rel="noopener noreferrer" class="card-link">LIVE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-echt" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
         <article class="panel project-card has-detail" data-detail="d-p-move">
-          <div class="thumb"><img src="assets/img/p-move.webp" alt="TheMove" loading="lazy" decoding="async" /><span class="thumb-tag">P-14</span></div>
+          <div class="thumb"><span class="thumb-tag">P-14</span><picture><source type="image/avif" srcset="assets/img/x/p-move-640.avif 640w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/p-move.webp" alt="TheMove" loading="lazy" decoding="async" /></picture></div>
           <div class="card-meta">
             <span class="badge"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-sparkles"/></svg>WEB EXPERIENCE</span>
           </div>
@@ -531,6 +435,12 @@ song_uylong — full-stack developer
           <div class="chip-row"><span class="tech-chip"><img src="assets/tech/react.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />React</span><span class="tech-chip"><img src="assets/tech/typescript.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />TypeScript</span><span class="tech-chip"><img src="assets/tech/greensock.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />GSAP</span><span class="tech-chip"><img src="assets/tech/tailwindcss.svg" alt="" width="14" height="14" loading="lazy" decoding="async" />Tailwind CSS</span></div>
           <div class="card-links"><a href="https://the-move-pink.vercel.app" target="_blank" rel="noopener noreferrer" class="card-link">LIVE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://github.com/SongUylong/TheMove" target="_blank" rel="noopener noreferrer" class="card-link">CODE<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-ext"/></svg></a><button type="button" class="more-btn" data-detail="d-p-move" aria-haspopup="dialog"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>Details</button></div>
         </article>
+          </div>
+        </div>
+        <div class="work-hud" aria-hidden="true">
+          <span class="work-count"><b id="workNow">01</b>/14</span>
+          <span class="work-bar"><i id="workBar"></i><img id="workRocket" src="assets/props/rocket.webp" alt="" width="44" height="40" loading="lazy" decoding="async" /></span>
+          <span class="work-name" id="workName">Odyssey Global Challenge</span>
         </div>
       </div>
     </section>
@@ -538,143 +448,144 @@ song_uylong — full-stack developer
     <section class="section band" id="posters">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>04</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// design work</span>
-        <h2 class="section-heading" data-scramble>Posters<br />&amp; print</h2>
+        <img class="head-prop" src="assets/props/swatches.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// design work</span>
+        <h2 class="section-heading" data-split>Posters<br />&amp; print</h2>
         <p class="section-copy">Posters, flyers and guidebooks for GSLC, GYLDC, GAICA and OSG Youth Alliance. A selection is below.</p>
         <div class="mini-stats"><span><svg class="ui-icon" aria-hidden="true"><use href="#i-pen"/></svg>100+ designs</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-cal"/></svg>10+ events</span><span><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg>4 organisations</span></div>
       </div>
       <div class="rail rail-right">
-        <div class="poster-wall reveal">
+        <div class="poster-wall" id="posterWall">
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w37.webp" data-title="AIGC for Future Global Challenge — $10,000 Prize" aria-label="Open poster: AIGC for Future Global Challenge — $10,000 Prize">
-            <img src="assets/img/w/w37-s.webp" alt="AIGC for Future Global Challenge — $10,000 Prize" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w37-s-280.avif 280w, assets/img/x/w-w37-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w37-s.webp" alt="AIGC for Future Global Challenge — $10,000 Prize" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>AIGC for Future Global Challenge — $10,000 Prize</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w44.webp" data-title="Tsinghua Global SDG Case Competition" aria-label="Open poster: Tsinghua Global SDG Case Competition">
-            <img src="assets/img/w/w44-s.webp" alt="Tsinghua Global SDG Case Competition" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w44-s-280.avif 280w, assets/img/x/w-w44-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w44-s.webp" alt="Tsinghua Global SDG Case Competition" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Tsinghua Global SDG Case Competition</span>
           </button>
           <button type="button" class="poster-tile" data-org="GYLDC" data-full="assets/img/w/w59.webp" data-title="Model United Nations 2026 — Singapore" aria-label="Open poster: Model United Nations 2026 — Singapore">
-            <img src="assets/img/w/w59-s.webp" alt="Model United Nations 2026 — Singapore" width="560" height="1054" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w59-s-280.avif 280w, assets/img/x/w-w59-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w59-s.webp" alt="Model United Nations 2026 — Singapore" width="560" height="1054" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GYLDC</b>Model United Nations 2026 — Singapore</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w36.webp" data-title="SDGs Youth Public Policy Challenge 2026 — Cultural Diversity" aria-label="Open poster: SDGs Youth Public Policy Challenge 2026 — Cultural Diversity">
-            <img src="assets/img/w/w36-s.webp" alt="SDGs Youth Public Policy Challenge 2026 — Cultural Diversity" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w36-s-280.avif 280w, assets/img/x/w-w36-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w36-s.webp" alt="SDGs Youth Public Policy Challenge 2026 — Cultural Diversity" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>SDGs Youth Public Policy Challenge 2026 — Cultural Diversity</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w10.webp" data-title="The Digital Urban Commons — WUF13 Baku" aria-label="Open poster: The Digital Urban Commons — WUF13 Baku">
-            <img src="assets/img/w/w10-s.webp" alt="The Digital Urban Commons — WUF13 Baku" width="560" height="933" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w10-s-280.avif 280w, assets/img/x/w-w10-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w10-s.webp" alt="The Digital Urban Commons — WUF13 Baku" width="560" height="933" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>The Digital Urban Commons — WUF13 Baku</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w43.webp" data-title="InnoGrow Incubator Program — Cohort #2" aria-label="Open poster: InnoGrow Incubator Program — Cohort #2">
-            <img src="assets/img/w/w43-s.webp" alt="InnoGrow Incubator Program — Cohort #2" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w43-s-280.avif 280w, assets/img/x/w-w43-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w43-s.webp" alt="InnoGrow Incubator Program — Cohort #2" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow Incubator Program — Cohort #2</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w58.webp" data-title="GAICA Summary Poster — One Framework, Three Levels" aria-label="Open poster: GAICA Summary Poster — One Framework, Three Levels">
-            <img src="assets/img/w/w58-s.webp" alt="GAICA Summary Poster — One Framework, Three Levels" width="560" height="879" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w58-s-280.avif 280w, assets/img/x/w-w58-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w58-s.webp" alt="GAICA Summary Poster — One Framework, Three Levels" width="560" height="879" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA Summary Poster — One Framework, Three Levels</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w12.webp" data-title="Future Digital Leaders Workshop — MWC Shanghai" aria-label="Open poster: Future Digital Leaders Workshop — MWC Shanghai">
-            <img src="assets/img/w/w12-s.webp" alt="Future Digital Leaders Workshop — MWC Shanghai" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w12-s-280.avif 280w, assets/img/x/w-w12-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w12-s.webp" alt="Future Digital Leaders Workshop — MWC Shanghai" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Future Digital Leaders Workshop — MWC Shanghai</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w38.webp" data-title="WSIS Forum 2026 Side Event — Geneva" aria-label="Open poster: WSIS Forum 2026 Side Event — Geneva">
-            <img src="assets/img/w/w38-s.webp" alt="WSIS Forum 2026 Side Event — Geneva" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w38-s-280.avif 280w, assets/img/x/w-w38-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w38-s.webp" alt="WSIS Forum 2026 Side Event — Geneva" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>WSIS Forum 2026 Side Event — Geneva</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w82.webp" data-title="InnoGrow Cohort #2 — 3 Days Left" aria-label="Open poster: InnoGrow Cohort #2 — 3 Days Left">
-            <img src="assets/img/w/w82-s.webp" alt="InnoGrow Cohort #2 — 3 Days Left" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w82-s-280.avif 280w, assets/img/x/w-w82-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w82-s.webp" alt="InnoGrow Cohort #2 — 3 Days Left" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow Cohort #2 — 3 Days Left</span>
           </button>
           <button type="button" class="poster-tile" data-org="GYLDC" data-full="assets/img/w/w18.webp" data-title="Immersion Program Guidebook 2027" aria-label="Open poster: Immersion Program Guidebook 2027">
-            <img src="assets/img/w/w18-s.webp" alt="Immersion Program Guidebook 2027" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w18-s-280.avif 280w, assets/img/x/w-w18-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w18-s.webp" alt="Immersion Program Guidebook 2027" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GYLDC</b>Immersion Program Guidebook 2027</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w45.webp" data-title="Expert Live Session — UN Focus on Digital Public Infrastructure" aria-label="Open poster: Expert Live Session — UN Focus on Digital Public Infrastructure">
-            <img src="assets/img/w/w45-s.webp" alt="Expert Live Session — UN Focus on Digital Public Infrastructure" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w45-s-280.avif 280w, assets/img/x/w-w45-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w45-s.webp" alt="Expert Live Session — UN Focus on Digital Public Infrastructure" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Expert Live Session — UN Focus on Digital Public Infrastructure</span>
           </button>
           <button type="button" class="poster-tile" data-org="GYLDC" data-full="assets/img/w/w72.webp" data-title="GYLDC Flyer — Bridging the Global Youth Impact Gap" aria-label="Open poster: GYLDC Flyer — Bridging the Global Youth Impact Gap">
-            <img src="assets/img/w/w72-s.webp" alt="GYLDC Flyer — Bridging the Global Youth Impact Gap" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w72-s-280.avif 280w, assets/img/x/w-w72-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w72-s.webp" alt="GYLDC Flyer — Bridging the Global Youth Impact Gap" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GYLDC</b>GYLDC Flyer — Bridging the Global Youth Impact Gap</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w05.webp" data-title="Global Digital Economy Lighthouse — Call for Cases" aria-label="Open poster: Global Digital Economy Lighthouse — Call for Cases">
-            <img src="assets/img/w/w05-s.webp" alt="Global Digital Economy Lighthouse — Call for Cases" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w05-s-280.avif 280w, assets/img/x/w-w05-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w05-s.webp" alt="Global Digital Economy Lighthouse — Call for Cases" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Global Digital Economy Lighthouse — Call for Cases</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w39.webp" data-title="WIC Wuzhen Talent Excellence Program" aria-label="Open poster: WIC Wuzhen Talent Excellence Program">
-            <img src="assets/img/w/w39-s.webp" alt="WIC Wuzhen Talent Excellence Program" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w39-s-280.avif 280w, assets/img/x/w-w39-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w39-s.webp" alt="WIC Wuzhen Talent Excellence Program" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>WIC Wuzhen Talent Excellence Program</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w83.webp" data-title="InnoGrow — Info Sharing Session Speakers" aria-label="Open poster: InnoGrow — Info Sharing Session Speakers">
-            <img src="assets/img/w/w83-s.webp" alt="InnoGrow — Info Sharing Session Speakers" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w83-s-280.avif 280w, assets/img/x/w-w83-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w83-s.webp" alt="InnoGrow — Info Sharing Session Speakers" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow — Info Sharing Session Speakers</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w49.webp" data-title="GAICA — Global AI Competency Assessment" aria-label="Open poster: GAICA — Global AI Competency Assessment">
-            <img src="assets/img/w/w49-s.webp" alt="GAICA — Global AI Competency Assessment" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w49-s-280.avif 280w, assets/img/x/w-w49-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w49-s.webp" alt="GAICA — Global AI Competency Assessment" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA — Global AI Competency Assessment</span>
           </button>
           <button type="button" class="poster-tile" data-org="GYLDC" data-full="assets/img/w/w28.webp" data-title="International Day of Engagement in Science" aria-label="Open poster: International Day of Engagement in Science">
-            <img src="assets/img/w/w28-s.webp" alt="International Day of Engagement in Science" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w28-s-280.avif 280w, assets/img/x/w-w28-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w28-s.webp" alt="International Day of Engagement in Science" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GYLDC</b>International Day of Engagement in Science</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w02.webp" data-title="AIGC for Future — Infosharing, 16 May" aria-label="Open poster: AIGC for Future — Infosharing, 16 May">
-            <img src="assets/img/w/w02-s.webp" alt="AIGC for Future — Infosharing, 16 May" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w02-s-280.avif 280w, assets/img/x/w-w02-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w02-s.webp" alt="AIGC for Future — Infosharing, 16 May" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>AIGC for Future — Infosharing, 16 May</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w68.webp" data-title="Roll-up Banner — United Nations Programs" aria-label="Open poster: Roll-up Banner — United Nations Programs">
-            <img src="assets/img/w/w68-s.webp" alt="Roll-up Banner — United Nations Programs" width="560" height="1318" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w68-s-280.avif 280w, assets/img/x/w-w68-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w68-s.webp" alt="Roll-up Banner — United Nations Programs" width="560" height="1318" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Roll-up Banner — United Nations Programs</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w84.webp" data-title="InnoGrow — Registration Deadline Extended" aria-label="Open poster: InnoGrow — Registration Deadline Extended">
-            <img src="assets/img/w/w84-s.webp" alt="InnoGrow — Registration Deadline Extended" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w84-s-280.avif 280w, assets/img/x/w-w84-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w84-s.webp" alt="InnoGrow — Registration Deadline Extended" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow — Registration Deadline Extended</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w51.webp" data-title="GAICA Level 1 — Understand" aria-label="Open poster: GAICA Level 1 — Understand">
-            <img src="assets/img/w/w51-s.webp" alt="GAICA Level 1 — Understand" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w51-s-280.avif 280w, assets/img/x/w-w51-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w51-s.webp" alt="GAICA Level 1 — Understand" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA Level 1 — Understand</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w75.webp" data-title="Happy National Day Singapore" aria-label="Open poster: Happy National Day Singapore">
-            <img src="assets/img/w/w75-s.webp" alt="Happy National Day Singapore" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w75-s-280.avif 280w, assets/img/x/w-w75-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w75-s.webp" alt="Happy National Day Singapore" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>Happy National Day Singapore</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w79.webp" data-title="The Digital Pulse — WUF13 Panel Speakers" aria-label="Open poster: The Digital Pulse — WUF13 Panel Speakers">
-            <img src="assets/img/w/w79-s.webp" alt="The Digital Pulse — WUF13 Panel Speakers" width="560" height="315" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w79-s-280.avif 280w, assets/img/x/w-w79-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w79-s.webp" alt="The Digital Pulse — WUF13 Panel Speakers" width="560" height="315" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>The Digital Pulse — WUF13 Panel Speakers</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w53.webp" data-title="GAICA Level 2 — Apply" aria-label="Open poster: GAICA Level 2 — Apply">
-            <img src="assets/img/w/w53-s.webp" alt="GAICA Level 2 — Apply" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w53-s-280.avif 280w, assets/img/x/w-w53-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w53-s.webp" alt="GAICA Level 2 — Apply" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA Level 2 — Apply</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w86.webp" data-title="InnoGrow Partnership Announcement — GYLDC" aria-label="Open poster: InnoGrow Partnership Announcement — GYLDC">
-            <img src="assets/img/w/w86-s.webp" alt="InnoGrow Partnership Announcement — GYLDC" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w86-s-280.avif 280w, assets/img/x/w-w86-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w86-s.webp" alt="InnoGrow Partnership Announcement — GYLDC" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow Partnership Announcement — GYLDC</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w20.webp" data-title="GAICA Level 2 — Student Preparation Guidebook" aria-label="Open poster: GAICA Level 2 — Student Preparation Guidebook">
-            <img src="assets/img/w/w20-s.webp" alt="GAICA Level 2 — Student Preparation Guidebook" width="560" height="791" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w20-s-280.avif 280w, assets/img/x/w-w20-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w20-s.webp" alt="GAICA Level 2 — Student Preparation Guidebook" width="560" height="791" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA Level 2 — Student Preparation Guidebook</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w73.webp" data-title="Happy International Youth Day — 12 August" aria-label="Open poster: Happy International Youth Day — 12 August">
-            <img src="assets/img/w/w73-s.webp" alt="Happy International Youth Day — 12 August" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w73-s-280.avif 280w, assets/img/x/w-w73-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w73-s.webp" alt="Happy International Youth Day — 12 August" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Happy International Youth Day — 12 August</span>
           </button>
           <button type="button" class="poster-tile" data-org="GAICA" data-full="assets/img/w/w55.webp" data-title="GAICA Level 3 — Create" aria-label="Open poster: GAICA Level 3 — Create">
-            <img src="assets/img/w/w55-s.webp" alt="GAICA Level 3 — Create" width="560" height="792" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w55-s-280.avif 280w, assets/img/x/w-w55-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w55-s.webp" alt="GAICA Level 3 — Create" width="560" height="792" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GAICA</b>GAICA Level 3 — Create</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w87.webp" data-title="InnoGrow — Alumni Testimonials" aria-label="Open poster: InnoGrow — Alumni Testimonials">
-            <img src="assets/img/w/w87-s.webp" alt="InnoGrow — Alumni Testimonials" width="560" height="747" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w87-s-280.avif 280w, assets/img/x/w-w87-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w87-s.webp" alt="InnoGrow — Alumni Testimonials" width="560" height="747" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>InnoGrow — Alumni Testimonials</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w69.webp" data-title="Roll-up Banner — Learn, Lead, Leap" aria-label="Open poster: Roll-up Banner — Learn, Lead, Leap">
-            <img src="assets/img/w/w69-s.webp" alt="Roll-up Banner — Learn, Lead, Leap" width="560" height="1318" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w69-s-280.avif 280w, assets/img/x/w-w69-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w69-s.webp" alt="Roll-up Banner — Learn, Lead, Leap" width="560" height="1318" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Roll-up Banner — Learn, Lead, Leap</span>
           </button>
           <button type="button" class="poster-tile" data-org="OSG" data-full="assets/img/w/w76.webp" data-title="Earth Day — Small Acts, Multiplied" aria-label="Open poster: Earth Day — Small Acts, Multiplied">
-            <img src="assets/img/w/w76-s.webp" alt="Earth Day — Small Acts, Multiplied" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w76-s-280.avif 280w, assets/img/x/w-w76-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w76-s.webp" alt="Earth Day — Small Acts, Multiplied" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>OSG</b>Earth Day — Small Acts, Multiplied</span>
           </button>
           <button type="button" class="poster-tile" data-org="GSLC" data-full="assets/img/w/w77.webp" data-title="Happy Earth Day — GSLC × UNITAR" aria-label="Open poster: Happy Earth Day — GSLC × UNITAR">
-            <img src="assets/img/w/w77-s.webp" alt="Happy Earth Day — GSLC × UNITAR" width="560" height="700" loading="lazy" decoding="async" />
+            <picture><source type="image/avif" srcset="assets/img/x/w-w77-s-280.avif 280w, assets/img/x/w-w77-s-560.avif 560w" sizes="(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw" /><img src="assets/img/w/w77-s.webp" alt="Happy Earth Day — GSLC × UNITAR" width="560" height="700" loading="lazy" decoding="async" /></picture>
             <span class="poster-cap"><b>GSLC</b>Happy Earth Day — GSLC × UNITAR</span>
           </button>
         </div>
@@ -898,14 +809,15 @@ song_uylong — full-stack developer
     <section class="section band" id="highlights">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>05</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// highlights &amp; impact</span>
-        <h2 class="section-heading" data-scramble>Highlights</h2>
+        <img class="head-prop" src="assets/props/trophy.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// highlights &amp; impact</span>
+        <h2 class="section-heading" data-split>Highlights</h2>
         <p class="section-copy">Youth programs I helped run, and awards.</p>
       </div>
       <div class="rail rail-right">
-        <div class="prog-list reveal">
-        <article class="panel prog-card">
-          <button type="button" class="prog-pic zoom-tile" data-group="programs" data-full="assets/img/w/w37.webp" data-title="AIGC for Future Global Challenge" data-org="2026 · GSLC × GYLDC" aria-label="View image: AIGC for Future Global Challenge"><img src="assets/img/w/w37-s.webp" alt="" loading="lazy" decoding="async" /></button>
+        <div class="prog-list" id="progList">
+        <article class="panel prog-card reveal">
+          <button type="button" class="zoom-tile prog-pic" data-group="programs" data-full="assets/img/w/w37.webp" data-title="AIGC for Future Global Challenge" data-org="2026 · GSLC × GYLDC" aria-label="View image: AIGC for Future Global Challenge"><picture><source type="image/avif" srcset="assets/img/x/w-w37-s-280.avif 280w" sizes="132px" /><img src="assets/img/w/w37-s.webp" alt="" loading="lazy" decoding="async" /></picture></button>
           <div class="prog-head">
             <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>2026 · GSLC × GYLDC</span>
             <h3>AIGC for Future Global Challenge</h3>
@@ -913,12 +825,12 @@ song_uylong — full-stack developer
           </div>
           <div class="prog-body">
             <p class="prog-desc">A youth creative-AI competition co-hosted with ITU and DEC40, linked to the UN AI for Good Global Summit.</p>
-            <div class="prog-stats"><div><b>US$10K</b><span>prize pool</span></div><div><b>4</b><span>themes</span></div><div><b>2</b><span>host cities</span></div></div>
+            <div class="prog-stats"><div><b data-count>US$10K</b><span>prize pool</span></div><div><b data-count>4</b><span>themes</span></div><div><b data-count>2</b><span>host cities</span></div></div>
             <ul class="prog-did"><li>Ran the info sessions and the submission flow</li><li>Four themes, from digital culture to green development</li><li>Finals in Beijing and Geneva, July 2026</li></ul>
           </div>
         </article>
-        <article class="panel prog-card">
-          <button type="button" class="prog-pic zoom-tile" data-group="programs" data-full="assets/img/w/w36.webp" data-title="SDG Youth Public Policy Innovation Challenge" data-org="2025 – 2026 · GSLC × Renmin University" aria-label="View image: SDG Youth Public Policy Innovation Challenge"><img src="assets/img/w/w36-s.webp" alt="" loading="lazy" decoding="async" /></button>
+        <article class="panel prog-card reveal">
+          <button type="button" class="zoom-tile prog-pic" data-group="programs" data-full="assets/img/w/w36.webp" data-title="SDG Youth Public Policy Innovation Challenge" data-org="2025 – 2026 · GSLC × Renmin University" aria-label="View image: SDG Youth Public Policy Innovation Challenge"><picture><source type="image/avif" srcset="assets/img/x/w-w36-s-280.avif 280w" sizes="132px" /><img src="assets/img/w/w36-s.webp" alt="" loading="lazy" decoding="async" /></picture></button>
           <div class="prog-head">
             <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>2025 – 2026 · GSLC × Renmin University</span>
             <h3>SDG Youth Public Policy Innovation Challenge</h3>
@@ -926,12 +838,12 @@ song_uylong — full-stack developer
           </div>
           <div class="prog-body">
             <p class="prog-desc">Youth teams pitch public policy ideas for the SDGs. The 2026 edition more than doubled the first one.</p>
-            <div class="prog-stats"><div><b>866</b><span>proposals in 2026</span></div><div><b>4,000+</b><span>participants</span></div><div><b>~70</b><span>countries</span></div></div>
+            <div class="prog-stats"><div><b data-count>866</b><span>proposals in 2026</span></div><div><b data-count>4,000+</b><span>participants</span></div><div><b data-count>~70</b><span>countries</span></div></div>
             <ul class="prog-did"><li>2025: 1,400+ participants from 55 countries, on food security and poverty</li><li>2026: 200+ universities, 15 teams in the final, on cultural diversity</li><li>Finals at Renmin University in Beijing, then a field study in Suzhou</li></ul>
           </div>
         </article>
-        <article class="panel prog-card">
-          <button type="button" class="prog-pic zoom-tile" data-group="programs" data-full="assets/img/w/w59.webp" data-title="Model United Nations 2026, Singapore" data-org="Dec 2026 · GYLS × GYLDC" aria-label="View image: Model United Nations 2026, Singapore"><img src="assets/img/w/w59-s.webp" alt="" loading="lazy" decoding="async" /></button>
+        <article class="panel prog-card reveal">
+          <button type="button" class="zoom-tile prog-pic" data-group="programs" data-full="assets/img/w/w59.webp" data-title="Model United Nations 2026, Singapore" data-org="Dec 2026 · GYLS × GYLDC" aria-label="View image: Model United Nations 2026, Singapore"><picture><source type="image/avif" srcset="assets/img/x/w-w59-s-280.avif 280w" sizes="132px" /><img src="assets/img/w/w59-s.webp" alt="" loading="lazy" decoding="async" /></picture></button>
           <div class="prog-head">
             <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>Dec 2026 · GYLS × GYLDC</span>
             <h3>Model United Nations 2026, Singapore</h3>
@@ -939,12 +851,12 @@ song_uylong — full-stack developer
           </div>
           <div class="prog-body">
             <p class="prog-desc">A four-day MUN for delegates aged 13–24, with SMU and NCS Singapore, 15–18 Dec 2026.</p>
-            <div class="prog-stats"><div><b>400+</b><span>delegates</span></div><div><b>10+</b><span>committees</span></div><div><b>4</b><span>days</span></div></div>
+            <div class="prog-stats"><div><b data-count>400+</b><span>delegates</span></div><div><b data-count>10+</b><span>committees</span></div><div><b data-count>4</b><span>days</span></div></div>
             <ul class="prog-did"><li>Designed the main poster and registration materials</li><li>Ran outreach to schools and youth groups</li><li>Open to delegates aged 13–24</li></ul>
           </div>
         </article>
-        <article class="panel prog-card">
-          <button type="button" class="prog-pic zoom-tile" data-group="programs" data-full="assets/img/h-innogrow.webp" data-title="InnoGrow Incubator, Cohort 2" data-org="2026 · OSG Youth Alliance" aria-label="View image: InnoGrow Incubator, Cohort 2"><img src="assets/img/h-innogrow.webp" alt="" loading="lazy" decoding="async" /></button>
+        <article class="panel prog-card reveal">
+          <button type="button" class="zoom-tile prog-pic" data-group="programs" data-full="assets/img/h-innogrow.webp" data-title="InnoGrow Incubator, Cohort 2" data-org="2026 · OSG Youth Alliance" aria-label="View image: InnoGrow Incubator, Cohort 2"><picture><source type="image/avif" srcset="assets/img/x/h-innogrow-280.avif 280w" sizes="132px" /><img src="assets/img/h-innogrow.webp" alt="" loading="lazy" decoding="async" /></picture></button>
           <div class="prog-head">
             <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>2026 · OSG Youth Alliance</span>
             <h3>InnoGrow Incubator, Cohort 2</h3>
@@ -952,7 +864,7 @@ song_uylong — full-stack developer
           </div>
           <div class="prog-body">
             <p class="prog-desc">A six-month incubator taking youth sustainability start-ups from prototype to investment-ready, 16 Mar – 15 Sep 2026.</p>
-            <div class="prog-stats"><div><b>US$100K</b><span>seed fund</span></div><div><b>5</b><span>start-ups</span></div><div><b>6</b><span>months</span></div></div>
+            <div class="prog-stats"><div><b data-count>US$100K</b><span>seed fund</span></div><div><b data-count>5</b><span>start-ups</span></div><div><b data-count>6</b><span>months</span></div></div>
             <ul class="prog-did"><li>Built the content calendar and brand guidelines</li><li>Designed the cohort campaign and social posts</li><li>Tracked campaign analytics to grow applications</li></ul>
           </div>
         </article>
@@ -961,32 +873,32 @@ song_uylong — full-stack developer
           <p class="wins-head"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-trophy"/></svg>Wins &amp; recognition</p>
           <ul>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/logo-aim.webp" data-title="AI Technical Coach, AI in Motion" data-org="2026" aria-label="View image: AI Technical Coach, AI in Motion"><img src="assets/img/logo-aim.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/logo-aim.webp" data-title="AI Technical Coach, AI in Motion" data-org="2026" aria-label="View image: AI Technical Coach, AI in Motion"><img src="assets/img/logo-aim.webp" alt="" loading="lazy" decoding="async" /></button>
             <div><h3>AI Technical Coach, AI in Motion</h3><p>Coached start-up founders on MVPs and generative AI. FirstWave × MPTC.</p></div>
             <span class="win-year">2026</span>
           </li>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/a-unipreneur.webp" data-title="Top 3 of 60, UniPreneur Season 3" data-org="2025" aria-label="View image: Top 3 of 60, UniPreneur Season 3"><img src="assets/img/a-unipreneur.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/a-unipreneur.webp" data-title="Top 3 of 60, UniPreneur Season 3" data-org="2025" aria-label="View image: Top 3 of 60, UniPreneur Season 3"><picture><source type="image/avif" srcset="assets/img/x/a-unipreneur-280.avif 280w" sizes="132px" /><img src="assets/img/a-unipreneur.webp" alt="" loading="lazy" decoding="async" /></picture></button>
             <div><h3>Top 3 of 60, UniPreneur Season 3</h3><p>With Bac.ai. Khmer Enterprise × Thurawadh.</p></div>
             <span class="win-year">2025</span>
           </li>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/a-aciyls.webp" data-title="Best Presentation, ACIYLS 2024" data-org="2024" aria-label="View image: Best Presentation, ACIYLS 2024"><img src="assets/img/a-aciyls.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/a-aciyls.webp" data-title="Best Presentation, ACIYLS 2024" data-org="2024" aria-label="View image: Best Presentation, ACIYLS 2024"><picture><source type="image/avif" srcset="assets/img/x/a-aciyls-280.avif 280w" sizes="132px" /><img src="assets/img/a-aciyls.webp" alt="" loading="lazy" decoding="async" /></picture></button>
             <div><h3>Best Presentation, ACIYLS 2024</h3><p>Top 4 with team Jubbly’s IoT energy system.</p></div>
             <span class="win-year">2024</span>
           </li>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/a-asean.webp" data-title="National Finalist, ASEAN Data Science Explorers" data-org="2024" aria-label="View image: National Finalist, ASEAN Data Science Explorers"><img src="assets/img/a-asean.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/a-asean.webp" data-title="National Finalist, ASEAN Data Science Explorers" data-org="2024" aria-label="View image: National Finalist, ASEAN Data Science Explorers"><picture><source type="image/avif" srcset="assets/img/x/a-asean-280.avif 280w" sizes="132px" /><img src="assets/img/a-asean.webp" alt="" loading="lazy" decoding="async" /></picture></button>
             <div><h3>National Finalist, ASEAN Data Science Explorers</h3><p>Data analytics for sustainable development. ASEAN Foundation × SAP.</p></div>
             <span class="win-year">2024</span>
           </li>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/a-techo.webp" data-title="Finalist, Techno Innovation Challenge" data-org="2024" aria-label="View image: Finalist, Techno Innovation Challenge"><img src="assets/img/a-techo.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/a-techo.webp" data-title="Finalist, Techno Innovation Challenge" data-org="2024" aria-label="View image: Finalist, Techno Innovation Challenge"><picture><source type="image/avif" srcset="assets/img/x/a-techo-280.avif 280w" sizes="132px" /><img src="assets/img/a-techo.webp" alt="" loading="lazy" decoding="async" /></picture></button>
             <div><h3>Finalist, Techno Innovation Challenge</h3><p>One place for every youth opportunity in Cambodia.</p></div>
             <span class="win-year">2024</span>
           </li>
           <li class="win">
-            <button type="button" class="win-pic zoom-tile" data-group="wins" data-full="assets/img/a-scholar.webp" data-title="100% scholarship, Paragon IU" data-org="2024" aria-label="View image: 100% scholarship, Paragon IU"><img src="assets/img/a-scholar.webp" alt="" loading="lazy" decoding="async" /></button>
+            <button type="button" class="zoom-tile win-pic" data-group="wins" data-full="assets/img/a-scholar.webp" data-title="100% scholarship, Paragon IU" data-org="2024" aria-label="View image: 100% scholarship, Paragon IU"><picture><source type="image/avif" srcset="assets/img/x/a-scholar-280.avif 280w" sizes="132px" /><img src="assets/img/a-scholar.webp" alt="" loading="lazy" decoding="async" /></picture></button>
             <div><h3>100% scholarship, Paragon IU</h3><p>Four years of tuition for a 99.5 national exam score.</p></div>
             <span class="win-year">2024</span>
           </li>
@@ -998,34 +910,35 @@ song_uylong — full-stack developer
     <section class="section band" id="education">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>06</b><i>/07</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// education &amp; credentials</span>
-        <h2 class="section-heading" data-scramble>Academic<br />journey</h2>
+        <img class="head-prop" src="assets/props/books.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <span class="eyebrow" data-scramble>// education &amp; credentials</span>
+        <h2 class="section-heading" data-split>Academic<br />journey</h2>
         <p class="section-copy">Management Information Systems on a full scholarship, and Mandarin to GCP Level 6.</p>
       </div>
       <div class="rail rail-right">
         <article class="panel edu-card reveal">
-          <div class="thumb"><img src="assets/img/e-paragon.webp" alt="Paragon International University" loading="lazy" decoding="async" /></div>
+          <div class="thumb"><picture><source type="image/avif" srcset="assets/img/x/e-paragon-640.avif 640w, assets/img/x/e-paragon-800.avif 800w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/e-paragon.webp" alt="Paragon International University" loading="lazy" decoding="async" /></picture></div>
           <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>2024 – Present</span>
           <h3>Paragon International University</h3>
           <p class="edu-sub">B.S. Management Information Systems · Junior</p>
           <ul class="job-points"><li>100% academic scholarship</li><li>Software architecture, databases, networks and security</li></ul>
         </article>
         <article class="panel edu-card reveal">
-          <div class="thumb"><img src="assets/img/e-camasean.webp" alt="CAM-ASEAN" loading="lazy" decoding="async" /></div>
+          <div class="thumb"><picture><source type="image/avif" srcset="assets/img/x/e-camasean-640.avif 640w, assets/img/x/e-camasean-800.avif 800w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/e-camasean.webp" alt="CAM-ASEAN" loading="lazy" decoding="async" /></picture></div>
           <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>Jan – Oct 2026</span>
           <h3>CAM-ASEAN</h3>
           <p class="edu-sub">Chinese Language Program</p>
           <ul class="job-points"><li>Mandarin Chinese, GCP Level 6</li></ul>
         </article>
         <article class="panel edu-card reveal">
-          <div class="thumb"><img src="assets/img/e-instinct-logo.webp" alt="Instinct Institute" loading="lazy" decoding="async" /></div>
+          <div class="thumb"><picture><source type="image/avif" srcset="assets/img/x/e-instinct-logo-640.avif 640w, assets/img/x/e-instinct-logo-1120.avif 1120w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/e-instinct-logo.webp" alt="Instinct Institute" loading="lazy" decoding="async" /></picture></div>
           <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>Jun – Dec 2023</span>
           <h3>Instinct Institute</h3>
           <p class="edu-sub">Certified Web Developer</p>
           <ul class="job-points"><li>Full-stack web with Express.js and React.js</li></ul>
         </article>
         <article class="panel edu-card reveal">
-          <div class="thumb"><img src="assets/img/e-westline.webp" alt="The Westline School" loading="lazy" decoding="async" /></div>
+          <div class="thumb"><picture><source type="image/avif" srcset="assets/img/x/e-westline-640.avif 640w, assets/img/x/e-westline-960.avif 960w" sizes="(min-width: 900px) 500px, 86vw" /><img src="assets/img/e-westline.webp" alt="The Westline School" loading="lazy" decoding="async" /></picture></div>
           <span class="award-when"><svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#i-cal"/></svg>2017 – 2023</span>
           <h3>The Westline School</h3>
           <p class="edu-sub">High School Diploma</p>
@@ -1037,8 +950,9 @@ song_uylong — full-stack developer
     <section class="section band band-contact" id="contact">
       <div class="rail rail-left reveal">
         <div class="sec-index"><b>07</b><i>/07</i><span class="sec-rule"></span></div>
+        <img class="head-prop" src="assets/props/envelope.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
         <p class="kicker"><span class="status-dot" aria-hidden="true"></span>OPEN TO WORK</p>
-        <h2 class="section-heading" data-scramble>Let&rsquo;s<br />connect</h2>
+        <h2 class="section-heading" data-split>Let&rsquo;s<br />connect</h2>
         <p class="section-copy">Open to full-stack and AI roles. Email is the fastest way to reach me.</p>
         <a href="mailto:uylongsong@gmail.com" class="big-mail">uylongsong<wbr />@gmail.com</a>
       </div>
@@ -1088,77 +1002,13 @@ song_uylong — full-stack developer
         </div>
         <div class="footer-social"><a href="https://github.com/SongUylong" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="ui-icon" aria-hidden="true"><use href="#i-github"/></svg></a><a href="https://kh.linkedin.com/in/uylong-song-9683aa2aa" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="ui-icon" aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="mailto:uylongsong@gmail.com" aria-label="Email"><svg class="ui-icon" aria-hidden="true"><use href="#i-mail"/></svg></a><a class="footer-top" href="#top" aria-label="Back to top">Top <span aria-hidden="true">&uarr;</span></a></div>
       </div>
-      <p class="footer-meta"><span>&copy; 2026 Song Uylong</span><span class="footer-sep">/</span><span>Built in Phnom Penh, Cambodia</span></p>
+      <p class="footer-meta"><span>&copy; 2026 Song Uylong</span><span class="footer-sep">/</span><span>Built in Phnom Penh, Cambodia</span><span class="footer-sep">/</span><button type="button" class="motion-toggle" id="motionToggle" role="switch" aria-checked="true">Motion <b>on</b></button></p>
     </footer>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   </main>
 
-  <script src="toon.js?v=37"></script>
-  <script src="main.js?v=47"></script>
+  <script src="rig.js?v=1"></script>
+  <script src="toon.js?v=38"></script>
+  <script src="motion.js?v=1"></script>
+  <script src="main.js?v=48"></script>
 </body>
 </html>

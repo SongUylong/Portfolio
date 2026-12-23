@@ -289,6 +289,8 @@ STATS = [("14", "SHIPPED PROJECTS", "rocket"), ("5K+", "APP DOWNLOADS", "phone")
 
 # One clean band under the hero: what I do, alternating solid / outline (slides with scroll in main.js)
 BAND = ["Developer", "Designer", "Organizer", "Song Uylong"]
+# The orange tape crossing it: tools from the skills list
+TAPE = ["Next.js", "NestJS", "Spring Boot", "TypeScript", "Supabase", "Docker", "Figma", "Claude Code"]
 
 
 e = html.escape
@@ -318,17 +320,27 @@ def chips(names):
     return '<div class="chip-row">' + "".join(chip(n) for n in names) + "</div>"
 
 
+def img(src, alt="", sizes="", widths=(), attrs='loading="lazy" decoding="async"'):
+    """<picture> with the light AVIFs from build_media.py and the original webp as fallback."""
+    x = src.replace("/", "-")
+    have = [w for w in widths if (ROOT / f"assets/img/x/{x}-{w}.avif").exists()]
+    base = f'<img src="assets/img/{src}.webp" alt="{e(alt)}" {attrs} />'
+    if not have:
+        return base
+    srcset = ", ".join(f"assets/img/x/{x}-{w}.avif {w}w" for w in have)
+    return f'<picture><source type="image/avif" srcset="{srcset}" sizes="{sizes}" />{base}</picture>'
+
+
 def pic(name, alt, cls="thumb", tag=""):
     t = f'<span class="thumb-tag">{tag}</span>' if tag else ""
-    return (f'<div class="{cls}"><img src="assets/img/{name}.webp" alt="{e(alt)}" '
-            f'loading="lazy" decoding="async" />{t}</div>')
+    return (f'<div class="{cls}">{t}'
+            f'{img(name, alt, "(min-width: 900px) 500px, 86vw", (640, 800, 960, 1120))}</div>')
 
 
 def zoom(name, full, alt, cls, group, org=""):
-    """Image button that opens the shared lightbox (main.js), stepping through its group."""
-    return (f'<button type="button" class="{cls} zoom-tile" data-group="{group}" data-full="assets/img/{full}.webp" '
+    return (f'<button type="button" class="zoom-tile {cls}" data-group="{group}" data-full="assets/img/{full}.webp" '
             f'data-title="{e(alt)}" data-org="{e(org)}" aria-label="View image: {e(alt)}">'
-            f'<img src="assets/img/{name}.webp" alt="" loading="lazy" decoding="async" /></button>')
+            f'{img(name, "", "132px", (280,))}</button>')
 
 
 def link(url, label):
@@ -336,12 +348,22 @@ def link(url, label):
             f'{e(label)}{icon("ext", "ui-icon ui-icon-sm")}</a>')
 
 
+def prop(name, cls="head-prop"):
+    """Illustrated prop beside a heading on phones (bigger screens float them round the figure)."""
+    return (f'<img class="{cls}" src="assets/props/{name}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />')
+
+
+HEAD_PROPS = {"experience": "briefcase", "skills": "gear", "work": "rocket", "posters": "swatches",
+              "highlights": "trophy", "education": "books", "contact": "envelope"}
+
+
 def sec_head(sid, eyebrow, heading, copy, extra=""):
     n = SECTIONS.index(sid) + 1
     return f'''      <div class="rail rail-left reveal">
         <div class="sec-index"><b>{n:02d}</b><i>/{len(SECTIONS):02d}</i><span class="sec-rule"></span></div>
-        <span class="eyebrow">// {eyebrow}</span>
-        <h2 class="section-heading" data-scramble>{heading}</h2>
+        {prop(HEAD_PROPS[sid])}
+        <span class="eyebrow" data-scramble>// {eyebrow}</span>
+        <h2 class="section-heading" data-split>{heading}</h2>
         <p class="section-copy">{copy}</p>{extra}
       </div>
 '''
@@ -385,7 +407,7 @@ def build_main():
       <span class="hud-corner hud-br" aria-hidden="true"></span>
       <div class="hero-left">
         <p class="kicker"><span class="status-dot" aria-hidden="true"></span>OPEN TO TECH OPPORTUNITIES</p>
-        <h1 class="hero-title"><span>Song</span> <span class="accent">Uylong</span></h1>
+        <h1 class="hero-title" data-split><span class="hw">Song</span> <span class="hw accent">Uylong</span></h1>
         <p class="hero-role">Full-stack developer</p>
         <p class="hero-sub">Based in Phnom Penh. I ship web and mobile apps, and handle tech and design for global youth programs.</p>
         <div class="cta-row">
@@ -414,15 +436,16 @@ song_uylong — full-stack developer
         <dl class="panel readout">
           <div><dt>Location</dt><dd>11.56°N 104.93°E</dd></div>
           <div><dt>Local time</dt><dd id="clock">--:--</dd></div>
-          <div><dt>Shipped</dt><dd>14 projects</dd></div>
+          <div><dt>Shipped</dt><dd><span data-count>14</span> projects</dd></div>
           <div><dt>Coding since</dt><dd>2023</dd></div>
         </dl>
       </div>
       <a href="#work" class="scroll-cue" aria-label="Scroll to work"><span></span>SCROLL</a>
     </section>
 
-    <div class="band-strip" aria-hidden="true">
-      <div class="marquee-track" id="marqueeTrack">{"".join(f'<span class="band-word{" is-outline" if i % 2 else ""}">{e(t)}</span><span class="band-dot"></span>' for i, t in enumerate(BAND * 3))}</div>
+    <div class="ribbons" id="ribbons" aria-hidden="true">
+      <div class="ribbon ribbon-b"><div class="ribbon-track">{"".join(f'<span class="tape-word">{e(t)}</span><span class="tape-star"></span>' for t in TAPE * 4)}</div></div>
+      <div class="ribbon ribbon-a"><div class="ribbon-track">{"".join(f'<span class="band-word{" is-outline" if i % 2 else ""}">{e(t)}</span><span class="band-dot"></span>' for i, t in enumerate(BAND * 4))}</div></div>
     </div>
 
 ''')
@@ -437,7 +460,7 @@ song_uylong — full-stack developer
         items.append(f'''          <article class="panel job-card reveal">
             <span class="tl-node" aria-hidden="true"></span>
             <div class="job-head">
-              <span class="org-logo"><img src="assets/img/{x["logo"]}.webp" alt="" loading="lazy" decoding="async" /></span>
+              <span class="org-logo">{img(x["logo"], "", "46px", (128,))}</span>
               <div>
                 <h3>{e(x["title"])}{now}</h3>
                 <p class="job-org">{org}</p>
@@ -450,7 +473,7 @@ song_uylong — full-stack developer
 ''')
     out.append(section("experience", sec_head("experience", "professional experience", "Where I<br />work",
         "Six roles across startups, a university and global youth organizations."),
-        '        <div class="timeline">\n' + "".join(items) + "        </div>\n"))
+        '        <div class="timeline" id="timeline">\n          <span class="tl-beam" aria-hidden="true"></span><span class="tl-head" aria-hidden="true"></span>\n' + "".join(items) + "        </div>\n"))
 
     # ---------- skills: icon tile matrix ----------
     def tile(n):
@@ -509,21 +532,34 @@ song_uylong — full-stack developer
           <div class="card-links">{links}{more}</div>
         </article>
 ''')
-    out.append(section("work", sec_head("work", "projects &amp; highlights", "Shipped<br />projects",
+    work_head = sec_head("work", "projects &amp; highlights", "Shipped<br />projects",
         "Client sites, platforms and products I have built and shipped.",
-        f'\n        <div class="mini-stats"><span>{icon("rocket")}14 projects</span><span>{icon("phone")}5K+ downloads</span><span>{icon("globe")}9 live sites</span></div>'),
-        '        <p class="swipe-hint">' + icon("ext", "ui-icon ui-icon-sm") + 'swipe</p>\n'
-        '        <div class="snap-track reveal">\n' + "".join(cards) + "        </div>\n"))
+        f'\n        <div class="mini-stats"><span>{icon("rocket")}14 projects</span><span>{icon("phone")}5K+ downloads</span><span>{icon("globe")}9 live sites</span></div>')
+    out.append(f'''    <section class="section band work" id="work">
+      <div class="work-pin">
+{work_head}        <div class="rail rail-right">
+          <div class="snap-track" id="workTrack">
+{"".join(cards)}          </div>
+        </div>
+        <div class="work-hud" aria-hidden="true">
+          <span class="work-count"><b id="workNow">01</b>/{len(PROJECTS):02d}</span>
+          <span class="work-bar"><i id="workBar"></i><img id="workRocket" src="assets/props/rocket.webp" alt="" width="44" height="40" loading="lazy" decoding="async" /></span>
+          <span class="work-name" id="workName">{e(PROJECTS[0]["title"])}</span>
+        </div>
+      </div>
+    </section>
+
+''')
     # ---------- posters: masonry wall, click opens the lightbox ----------
     tiles = "".join(f'''          <button type="button" class="poster-tile" data-org="{o}" data-full="assets/img/w/{f}.webp" data-title="{e(t)}" aria-label="Open poster: {e(t)}">
-            <img src="assets/img/w/{f}-s.webp" alt="{e(t)}" width="{wh.split('x')[0]}" height="{wh.split('x')[1]}" loading="lazy" decoding="async" />
+            {img(f"w/{f}-s", t, "(min-width: 900px) 150px, (min-width: 640px) 30vw, 46vw", (280, 560), f'width="{wh.split("x")[0]}" height="{wh.split("x")[1]}" loading="lazy" decoding="async"')}
             <span class="poster-cap"><b>{e(o)}</b>{e(t)}</span>
           </button>
 ''' for f, o, t, wh in POSTERS)
     out.append(section("posters", sec_head("posters", "design work", "Posters<br />&amp; print",
         "Posters, flyers and guidebooks for GSLC, GYLDC, GAICA and OSG Youth Alliance. A selection is below.",
         f'\n        <div class="mini-stats"><span>{icon("pen")}100+ designs</span><span>{icon("cal")}10+ events</span><span>{icon("globe")}{len(POSTER_ORGS)} organisations</span></div>'),
-        f'        <div class="poster-wall reveal">\n{tiles}        </div>\n'))
+        f'        <div class="poster-wall" id="posterWall">\n{tiles}        </div>\n'))
 
     # clickable areas over the CV preview, measured from the PDF's own links (see _src/cv/build_cv.sh)
     EXT = ' target="_blank" rel="noopener noreferrer"'
@@ -554,7 +590,7 @@ song_uylong — full-stack developer
 ''')
 
     # ---------- highlights: program cards + wins list ----------
-    progs = "".join(f'''        <article class="panel prog-card">
+    progs = "".join(f'''        <article class="panel prog-card reveal">
           {zoom(p["img"], p["full"], p["title"], "prog-pic", "programs", p["when"])}
           <div class="prog-head">
             <span class="award-when">{icon("cal", "ui-icon ui-icon-sm")}{e(p["when"])}</span>
@@ -563,7 +599,7 @@ song_uylong — full-stack developer
           </div>
           <div class="prog-body">
             <p class="prog-desc">{e(p["desc"])}</p>
-            <div class="prog-stats">{"".join(f'<div><b>{e(n)}</b><span>{e(l)}</span></div>' for n, l in p["stats"])}</div>
+            <div class="prog-stats">{"".join(f'<div><b data-count>{e(n)}</b><span>{e(l)}</span></div>' for n, l in p["stats"])}</div>
             <ul class="prog-did">{"".join(f"<li>{e(d)}</li>" for d in p["did"])}</ul>
           </div>
         </article>
@@ -576,7 +612,7 @@ song_uylong — full-stack developer
 ''' for a in AWARDS)
     out.append(section("highlights", sec_head("highlights", "highlights &amp; impact", "Highlights",
         "Youth programs I helped run, and awards."),
-        '        <div class="prog-list reveal">\n' + progs + "        </div>\n"
+        '        <div class="prog-list" id="progList">\n' + progs + "        </div>\n"
         '        <div class="panel wins reveal">\n          <p class="wins-head">' + icon("trophy", "ui-icon ui-icon-sm") + 'Wins &amp; recognition</p>\n'
         '          <ul>\n' + wins + "          </ul>\n        </div>\n"))
 
@@ -607,8 +643,9 @@ song_uylong — full-stack developer
 ''' for ic, lab, href, txt in rows)
     left = f'''      <div class="rail rail-left reveal">
         <div class="sec-index"><b>{len(SECTIONS):02d}</b><i>/{len(SECTIONS):02d}</i><span class="sec-rule"></span></div>
+        {prop(HEAD_PROPS["contact"])}
         <p class="kicker"><span class="status-dot" aria-hidden="true"></span>OPEN TO WORK</p>
-        <h2 class="section-heading" data-scramble>Let&rsquo;s<br />connect</h2>
+        <h2 class="section-heading" data-split>Let&rsquo;s<br />connect</h2>
         <p class="section-copy">Open to full-stack and AI roles. Email is the fastest way to reach me.</p>
         <a href="mailto:uylongsong@gmail.com" class="big-mail">uylongsong<wbr />@gmail.com</a>
       </div>
@@ -637,7 +674,7 @@ song_uylong — full-stack developer
         </div>
         <div class="footer-social">{socials}<a class="footer-top" href="#top" aria-label="Back to top">Top <span aria-hidden="true">&uarr;</span></a></div>
       </div>
-      <p class="footer-meta"><span>&copy; 2026 Song Uylong</span><span class="footer-sep">/</span><span>Built in Phnom Penh, Cambodia</span></p>
+      <p class="footer-meta"><span>&copy; 2026 Song Uylong</span><span class="footer-sep">/</span><span>Built in Phnom Penh, Cambodia</span><span class="footer-sep">/</span><button type="button" class="motion-toggle" id="motionToggle" role="switch" aria-checked="true">Motion <b>on</b></button></p>
     </footer>
 ''')
     return "".join(out)
